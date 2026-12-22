@@ -7,7 +7,11 @@ new road, four upgrade cars, paints, and daily time trials — while adding smoo
 handling, save/resume, ghost replays, share links, exportable postcards, accessibility
 settings, and two bonus routes.
 
-**No StradaGame code, textures, audio, or binaries are used at runtime.** The files in
+
+<img width="2940" height="1684" alt="image" src="https://github.com/user-attachments/assets/b772172e-c1b9-4ba2-b426-25a8b6a40310" />
+
+
+The files in
 `research/` are evidence from the public client and are not loaded by the game.
 
 ## Run it
