@@ -1,0 +1,26 @@
+/* Shared by the launcher recap and the game's finish panel. */
+.tripPhoto{
+  box-sizing:border-box;display:grid;grid-template-columns:clamp(76px,24%,108px) minmax(0,1fr);
+  align-items:center;gap:14px;flex:0 0 100%;min-width:0;width:100%;padding:10px 4px 12px;
+  border-bottom:1px solid #ecf7ff33;color:#fffaed;text-align:left;font:600 13px/1.3 Manrope,system-ui,sans-serif
+}
+.tripPhoto *{box-sizing:border-box}
+.tripPhoto small{display:block;color:#ffdb99;font:800 10px/1.3 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.tripPhoto b{display:block;font:italic 21px/1.25 Georgia,serif;margin:2px 0 7px;overflow-wrap:anywhere}
+.tripPhoto .quickShare{display:flex;flex-wrap:wrap;gap:6px}
+.tripPhoto .quickShare>*,#recap .tripPhoto .quickShare>*{
+  flex:1 1 74px;display:flex;align-items:center;justify-content:center;
+  background:#ffffff0c;border:1px solid #ffffff47;border-radius:9px;min-height:40px;
+  color:#fff;cursor:pointer;padding:6px;font:700 12px/1.25 Manrope,system-ui,sans-serif;
+  text-align:center;text-decoration:none;overflow-wrap:anywhere;white-space:normal
+}
+.tripPhoto .quickShare>.cardCopy,#recap .tripPhoto .quickShare>.cardCopy{color:#ffdc95;border-color:#ffdc9588}
+.tripPhoto .quickShare>.cardShare,#recap .tripPhoto .quickShare>.cardShare{background:#ffdc95;color:#131e26;border-color:transparent}
+.tripPhoto .tripPrint,#recap .tripPhoto .tripPrint{
+  display:block;width:100%;margin:0;padding:0;border:none;transform:rotate(-4deg);background:transparent;
+  border-radius:2px;box-shadow:0 5px 10px #0005;cursor:zoom-in;min-height:0
+}
+.tripPrint img{display:block;width:100%;height:auto}
+.tripStatus:not(:empty){margin-top:6px;font:500 12px/1.3 system-ui,sans-serif}
+.tripStatus textarea{width:100%}
+#overlay .tripPhoto{flex-basis:auto;background:#101d26e6;border-radius:10px;padding:8px 11px;margin:5px 0}

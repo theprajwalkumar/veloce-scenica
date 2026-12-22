@@ -1,0 +1,53 @@
+{
+  "route": "india",
+  "car": "stock",
+  "d": 0,
+  "lateral": 0,
+  "elapsed": 0,
+  "position": [
+    0,
+    0.02,
+    0
+  ],
+  "camera": [
+    0,
+    1.6292636523873691,
+    -5.15
+  ],
+  "quaternion": [
+    0,
+    0.9989841511368049,
+    0.04506290911023624,
+    0
+  ],
+  "fov": 55,
+  "mode": "Chase",
+  "weather": "rain",
+  "time": "m",
+  "quality": "cinematic",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "render": [
+    2208,
+    1242
+  ],
+  "workers": 0,
+  "performance": {
+    "fps": 44.48501950369325,
+    "ms": 22.479477611940297,
+    "d": 981.2994778269026
+  },
+  "assets": {
+    "/public/assets/previews/italy.jpg": 200,
+    "/public/assets/previews/india.jpg": 200,
+    "/public/assets/textures/wet.jpg": 200,
+    "/public/assets/textures/tar-n.jpg": 200,
+    "/public/assets/textures/pavers-n.jpg": 200,
+    "/public/assets/textures/pavers.ktx2": 200,
+    "/public/assets/textures/tar.ktx2": 200,
+    "/public/assets/tour.mesh.gz": 200
+  },
+  "errors": []
+}

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Strada Passo Sera – Play Free on Scenic Routes · StradaGame</title>
+<meta name="description" content="Drive 17 scenic routes in Strada Passo Sera, from Italy and Kerala to Hokkaido. Play with touch or keyboard, unlock cars and race friends over 3 km.">
+<link rel="canonical" href="https://stradagame.com/">
+<link rel="alternate" hreflang="en" href="https://stradagame.com/">
+<link rel="alternate" hreflang="de" href="https://stradagame.com/de/">
+<link rel="alternate" hreflang="fr" href="https://stradagame.com/fr/">
+<link rel="alternate" hreflang="pt-BR" href="https://stradagame.com/pt-br/">
+<link rel="alternate" hreflang="es" href="https://stradagame.com/es/">
+<link rel="alternate" hreflang="it" href="https://stradagame.com/it/">
+<link rel="alternate" hreflang="tr" href="https://stradagame.com/tr/">
+<link rel="alternate" hreflang="id" href="https://stradagame.com/id/">
+<link rel="alternate" hreflang="ar" href="https://stradagame.com/ar/">
+<link rel="alternate" hreflang="zh-CN" href="https://stradagame.com/zh-cn/">
+<link rel="alternate" hreflang="x-default" href="https://stradagame.com/">
+<meta property="og:url" content="https://stradagame.com/">
+<meta property="og:title" content="Strada Passo Sera · 17 scenic routes">
+<meta property="og:description" content="Drive 17 scenic routes in Strada Passo Sera, from Italy and Kerala to Hokkaido. Play with touch or keyboard, unlock cars and race friends over 3 km.">
+<meta property="og:image" content="https://stradagame.com/covers/strada-italy.webp">
+<meta name="theme-color" content="#0c1015">
+<link rel="icon" href="/emblem.svg">
+<link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/player.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/highlight.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Strada Passo Sera","url":"https://stradagame.com/","image":"https://stradagame.com/covers/strada-italy.webp","gamePlatform":"Web browser","genre":"Driving simulation","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true}
+</script>
+</head>
+<body>
+<main>
+<section class="stage">
+<div class="scene"><img id="landscape" fetchpriority="high" src="/covers/strada-italy.webp" alt="A silver coupe on the Italian lakeside road at sunset"></div>
+<header>
+<a href="/" class="brand"><img src="/emblem.svg" width="38" height="32" alt="">Strada<span>Game</span></a>
+<nav aria-label="Driver tools">
+<button id="garage" aria-label="Garage and coins"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11M7 20v-9h10v9M7 14h10M7 17h10"/></svg>Garage <span class="wallet"><i></i><span id="balance">0</span></span></button>
+<button id="passport" aria-label="Passport"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M8 18h8M12 6v8"/></svg>Passport</button>
+<button id="settings" aria-label="Drive settings" title="Drive settings"><svg viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 17h3m5 0h10"/><circle cx="13" cy="6" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+<button id="full" aria-label="Fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<details class="languages"><summary aria-label="Language">EN ▾</summary><div><a href="/" lang="en" hreflang="en" aria-current="page">English</a><a href="/de/" lang="de" hreflang="de">Deutsch</a><a href="/fr/" lang="fr" hreflang="fr">Français</a><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a><a href="/es/" lang="es" hreflang="es">Español</a><a href="/it/" lang="it" hreflang="it">Italiano</a><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a><a href="/id/" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/ar/" lang="ar" hreflang="ar">العربية</a><a href="/zh-cn/" lang="zh-CN" hreflang="zh-CN">简体中文</a></div></details></nav>
+</header>
+<div class="hero">
+<div class="eyebrow"><b></b> Free drive <span> / </span> World tour</div>
+<h1>Strada <em>Passo Sera</em></h1>
+<p class="tag">Scenic roads <i></i> 24 km per route <i></i> Touch or keyboard</p>
+<div class="actions">
+<button id="quickDrive"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Start driving</button>
+<button id="daily" aria-label="Challenges"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 6V2M9 2h6m3 6 2-2m-8 8 3-4"/></svg>Challenges</button>
+</div>
+<div class="resources">
+    <a href="/how-to-play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Driver’s guide</a>
+    <a id="news" data-edition="2026-12-20-chinese" href="/updates/">What’s new<i hidden aria-label="Unread" role="img"></i></a>
+    </div><button id="resume" hidden></button>
+<section id="recap" hidden aria-live="polite"></section>
+</div>
+<div class="selector">
+<div class="selectHead">
+<h2>Choose a route</h2>
+<div class="counter"><span id="number">01</span> / <span id="roadTotal">17</span></div>
+<div class="where" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span id="placeName">Passo Sera, Italy</span><span id="side">Keep right</span></div>
+<div class="arrows"><button id="previous" aria-label="Previous route">‹</button><button id="forward" aria-label="Next route">›</button></div>
+</div>
+<div class="roads" role="group" aria-label="Select a 24 km route"></div>
+</div>
+</section>
+<div class="directory" role="navigation" aria-label="Driver’s guide"><a href="#driving-tips">How to play ↓</a><a href="#road-guide">Route guide ↓</a><a href="#photo-stops">Travel postcards ↓</a><a href="#drive-options">Drive settings ↓</a><a href="#garage-guide">Cars & paint ↓</a><a href="#challenge-guide">Daily challenge ↓</a><a href="#help">Help & FAQ ↓</a></div>
+  <div class="handbook" id="handbook">
+    <section id="road-guide">
+      <div class="roadLead">
+        <div><div class="folio">01 / Route guide</div><h2>Which road should you drive first?</h2><p>Strada Passo Sera is a free 3D driving game you can play in your browser. Start on the Italian lakeshore at dusk or jump straight to any of the scenic roads. In free drive there’s no clock to beat. Pull over for a photo, change the music or see how far you can get before the sun sets in Norway.</p></div>
+        <div><strong>408 <em>km</em></strong><p>Learning to steer with your thumb? Try Route 66 in clear weather. You can see the corners coming from a long way off. For a more technical drive, take the Swiss climb and try to link two bends without touching the brakes between them.</p></div>
+      </div>
+      <div class="atlas"><article>
+      <a class="destination" data-road="italy" href="#drive-italy">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-italy.webp" alt="Passo Sera, Italy"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-italy.webp" alt="Passo Sera, Italy"></noscript>
+        <span class="roadIndex">01 / Italy</span>
+        <h3>Passo Sera</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Follow the lakeside barriers toward the coast. Ease off the gas before the yellow chevrons and keep right as the road winds along the water.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/passo-sera/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="india" href="#drive-india">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-india.webp" alt="Tea Hills, India"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-india.webp" alt="Tea Hills, India"></noscript>
+        <span class="roadIndex">02 / India</span>
+        <h3>Tea Hills</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Follow the Kerala hillside through tea gardens and lakeside shops. Stay left as the road narrows around the stalls.</p><small>Try · Storm / Rain</small>
+      <a class="routeDetailLink" href="/routes/kerala-tea-hills/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="swiss" href="#drive-swiss">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-swiss.webp" alt="Swiss Alps, Switzerland"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-swiss.webp" alt="Swiss Alps, Switzerland"></noscript>
+        <span class="roadIndex">03 / Switzerland</span>
+        <h3>Swiss Alps</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Climb above the glacial lake, watching for timber chalets on the bends. Brake before the turn and let the car settle on the climb.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/swiss-alps/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="fuji" href="#drive-fuji">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-fuji.webp" alt="Mount Fuji, Japan"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-fuji.webp" alt="Mount Fuji, Japan"></noscript>
+        <span class="roadIndex">04 / Japan</span>
+        <h3>Mount Fuji</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Look for the red shrine gates around Lake Kawaguchi. Stay left and use the gaps between the trees to spot the next bend.</p><small>Try · Pulse / Clear</small>
+      <a class="routeDetailLink" href="/routes/mount-fuji/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="ranwu" href="#drive-ranwu">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-ranwu.webp" alt="Ranwu Lake, Tibet, China"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-ranwu.webp" alt="Ranwu Lake, Tibet, China"></noscript>
+        <span class="roadIndex">05 / Tibet, China</span>
+        <h3>Ranwu Lake</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Trace the G318 from the lakeside village into the valley. Keep right and leave a margin by the rock face on the tighter corners.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/ranwu-lake/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="route66" href="#drive-route66">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-route66.webp" alt="Route 66, Arizona, USA"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-route66.webp" alt="Route 66, Arizona, USA"></noscript>
+        <span class="roadIndex">06 / Arizona, USA</span>
+        <h3>Route 66</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Head past the mesas and roadside motels. The long views can hide how fast you are going, so check your speed before each bend.</p><small>Try · Pulse / Changing</small>
+      <a class="routeDetailLink" href="/routes/route-66-arizona/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="highlands" href="#drive-highlands">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-highlands.webp" alt="Highlands, Scotland"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-highlands.webp" alt="Highlands, Scotland"></noscript>
+        <span class="roadIndex">07 / Scotland</span>
+        <h3>Highlands</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Follow the loch between villages. Stay left with a little space beside the stone walls and slow down before the blind bends.</p><small>Try · Storm / Rain</small>
+      <a class="routeDetailLink" href="/routes/scottish-highlands/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="norway" href="#drive-norway">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-norway.webp" alt="Atlantic Road, Norway"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-norway.webp" alt="Atlantic Road, Norway"></noscript>
+        <span class="roadIndex">08 / Norway</span>
+        <h3>Atlantic Road</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Follow the bridges from island to island. Look for whales beyond the first arch and catch the sunset on the last crossing.</p><small>Try · Pulse / Clear</small>
+      <a class="routeDetailLink" href="/routes/norway-atlantic-road/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="atacama" href="#drive-atacama">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-atacama.webp" alt="Atacama Salt Flats, Chile"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-atacama.webp" alt="Atacama Salt Flats, Chile"></noscript>
+        <span class="roadIndex">09 / Chile</span>
+        <h3>Atacama Salt Flats</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Follow Chile’s Ruta 23 along the eastern edge of the Atacama salt basin. Long straights, gravel shoulders and a distant Andes horizon. Road alignment and elevation are based on mapped data; roadside details are simulated.</p><small>Try · Pulse / Clear</small>
+      <a class="routeDetailLink" href="/routes/atacama-salt-flats/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="iceland" href="#drive-iceland">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-iceland.webp" alt="Iceland Lava Fields, Iceland"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-iceland.webp" alt="Iceland Lava Fields, Iceland"></noscript>
+        <span class="roadIndex">10 / Iceland</span>
+        <h3>Iceland Lava Fields</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Drive east on Iceland’s Route 1 through the Eldhraun lowlands, past moss-covered lava and dark rock. Road alignment and elevation are based on mapped data; roadside details are simulated.</p><small>Try · Storm / Changing</small>
+      <a class="routeDetailLink" href="/routes/iceland-lava-fields/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="madeira" href="#drive-madeira">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-madeira.webp" alt="Madeira Cloud Road, Portugal"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-madeira.webp" alt="Madeira Cloud Road, Portugal"></noscript>
+        <span class="roadIndex">11 / Portugal</span>
+        <h3>Madeira Cloud Road</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Drive a mapped 24 km of Madeira’s ER105, from the Porto Moniz uplands past Fonte do Bispo and Rabaçal to Paúl da Serra. The road follows real terrain; roadside detail is simulated.</p><small>Try · Apex / Fog</small>
+      <a class="routeDetailLink" href="/routes/madeira-cloud-road-er105/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="greatocean" href="#drive-greatocean">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-greatocean.webp" alt="Great Ocean Road, Australia"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-greatocean.webp" alt="Great Ocean Road, Australia"></noscript>
+        <span class="roadIndex">12 / Australia</span>
+        <h3>Great Ocean Road</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Drive 24 km of Australia’s Great Ocean Road from Lorne past Wye River and Kennett River, keeping left above Bass Strait. Road alignment and terrain are based on mapped data; roadside details are simulated.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/great-ocean-road/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="hokkaido" href="#drive-hokkaido">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-hokkaido.webp" alt="Hokkaido Autumn Pass, Japan"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-hokkaido.webp" alt="Hokkaido Autumn Pass, Japan"></noscript>
+        <span class="roadIndex">13 / Japan</span>
+        <h3>Hokkaido Autumn Pass</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Descend from Mikuni Pass on Japan’s National Route 273. Golden birches, red maples and dark conifers fill the valley around Matsumi Ōhashi Bridge. Keep left. The road follows mapped data; the autumn scene is simulated.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/hokkaido-autumn-pass/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="blyde" href="#drive-blyde">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-blyde.webp" alt="Blyde Canyon, South Africa"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-blyde.webp" alt="Blyde Canyon, South Africa"></noscript>
+        <span class="roadIndex">14 / South Africa</span>
+        <h3>Blyde Canyon</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Take the R532 through Mpumalanga’s escarpment country. The road and terrain are mapped; the roadside scenery is simulated.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/blyde-canyon-r532/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="ladakh" href="#drive-ladakh">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-ladakh.webp" alt="Ladakh Indus Valley, India"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-ladakh.webp" alt="Ladakh Indus Valley, India"></noscript>
+        <span class="roadIndex">15 / India</span>
+        <h3>Ladakh Indus Valley</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Descend on NH1 towards the Indus, past Magnetic Hill and Basgo. The road and terrain are mapped; the roadside scenery is simulated.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/ladakh-indus-valley-nh1/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="srilanka" href="#drive-srilanka">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-srilanka.webp" alt="Sri Lanka South Coast, Sri Lanka"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-srilanka.webp" alt="Sri Lanka South Coast, Sri Lanka"></noscript>
+        <span class="roadIndex">16 / Sri Lanka</span>
+        <h3>Sri Lanka South Coast</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep left</small>
+      <p>Follow the coastal A2 from the outskirts of Galle past Koggala Lagoon. The road and terrain are mapped; the roadside scenery is simulated.</p><small>Try · Pulse / Clear</small>
+      <a class="routeDetailLink" href="/routes/sri-lanka-south-coast-a2/">Route details <span aria-hidden="true">→</span></a>
+    </article>
+<article>
+      <a class="destination" data-road="yosemite" href="#drive-yosemite">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="640" height="360" hidden data-src="/covers/strada-yosemite.webp" alt="Yosemite Valley, United States"><noscript><img decoding="async" fetchpriority="low" width="640" height="360" src="/covers/strada-yosemite.webp" alt="Yosemite Valley, United States"></noscript>
+        <span class="roadIndex">17 / United States</span>
+        <h3>Yosemite Valley</h3><strong>Drive ↗</strong>
+      </a>
+      <small>24 km · Keep right</small>
+      <p>Follow the Merced River into Yosemite Valley, then continue along Southside Drive. The road and terrain are mapped; the roadside scenery is simulated.</p><small>Try · Apex / Clear</small>
+      <a class="routeDetailLink" href="/routes/yosemite-valley-ca140/">Route details <span aria-hidden="true">→</span></a>
+    </article></div>
+      <a href="/routes/">Route guide →</a>
+    </section>
+    <section id="photo-stops">
+      <div class="spread">
+        <div><div class="folio">02 / Passport</div><h2>Travel postcards</h2>
+          <p>Catch the cherry blossoms at Lake Kawaguchi, stop for chai in Kerala or park under the balloons at Lago di Sera. Tap the camera to frame your car in the scenery. Your postcard comes with a caption in the local language, hashtags and a link to that exact spot.</p><p>Keep driving as the whale jumps. Your camera catches the moment. Save or share a favorite when you leave the route, or turn off automatic photos in settings. Prefer to choose the moment yourself? Take a photo at the stop. Automatic shots won’t replace a photo you took there by hand.</p>
+          <h3>Send a postcard back</h3><p>Share a postcard from your passport. A friend can open the link, take a photo at the same spot and share it back in your chat.</p>
+          <p>Capture game scenery on this device. Share only when you choose.</p>
+          <button type="button" data-open="passport">Passport ↗</button>
+        </div>
+        <div class="prints"><figure><img loading="lazy" decoding="async" fetchpriority="low" width="1200" height="758" src="/s/fuji-sakura/preview.jpg" alt="Kawaguchiko, Japan"></figure><figure><img loading="lazy" decoding="async" fetchpriority="low" width="1200" height="674" src="/s/whale-bay/preview.jpg" alt="Hvalvika, Norway"><figcaption>Hvalvika · Norway</figcaption></figure></div>
+      </div>
+      <h3>Visit spot</h3><div class="waypoints"><button type="button" data-spot="fuji-sakura">
+    <b>JP</b> Kawaguchiko <span>43 m ↗</span></button><button type="button" data-spot="kerala-chai">
+    <b>IN</b> Tea Hills <span>78 m ↗</span></button><button type="button" data-spot="sera-balloons">
+    <b>IT</b> Lago di Sera <span>0 m ↗</span></button><button type="button" data-spot="atlantic-bridge">
+    <b>NO</b> Storseisundbrua <span>25 m ↗</span></button><button type="button" data-spot="whale-bay">
+    <b>NO</b> Hvalvika <span>1,580 m ↗</span></button><button type="button" data-spot="atlantic-sunset">
+    <b>NO</b> Kveldssol <span>22,280 m ↗</span></button><button type="button" data-spot="madeira-er105-uplands">
+    <b>PT</b> ER105 uplands <span>4,920 m ↗</span></button><button type="button" data-spot="atacama-salt-basin">
+    <b>CL</b> Eastern salt basin <span>7,300 m ↗</span></button><button type="button" data-spot="iceland-eldhraun">
+    <b>IS</b> Eldhraun lava <span>15,800 m ↗</span></button><button type="button" data-spot="hokkaido-matsumi">
+    <b>JP</b> Matsumi valley <span>1,555 m ↗</span></button><button type="button" data-spot="blyde-kadisi">
+    <b>ZA</b> Kadisi crossing <span>12,080 m ↗</span></button><button type="button" data-spot="ladakh-indus-valley">
+    <b>IN</b> Indus valley road <span>8,335 m ↗</span></button><button type="button" data-spot="srilanka-koggala">
+    <b>LK</b> Koggala roadside <span>13,605 m ↗</span></button><button type="button" data-spot="yosemite-bridalveil">
+    <b>US</b> Bridalveil view <span>16,960 m ↗</span></button></div>
+      <p><b>Norway’s Atlantic Road</b> · Drive 24 km across the islands. Take a postcard on the first bridge, collect a whale stamp at Hvalvika and catch the sunset on the last crossing.</p><p>A photo stop is a shortcut to the view. For a route stamp, drive every stretch of the 24 km. Check your passport to see what’s left. You can come back to finish another day.</p>
+    </section>
+    <section id="driving-tips">
+      <div class="folio">03 / Driver’s guide</div><h2>How to play</h2>
+      <div class="spread drivingLesson">
+        <img loading="lazy" decoding="async" fetchpriority="low" width="844" height="390" src="/covers/controls.jpg" alt="Touch controls · Tea Hills">
+        <div class="keyboardHelp"><h3>Keyboard</h3><p>On a keyboard, hold W or ↑ to accelerate, A and D or ← and → to steer, and S or ↓ to brake. Use Routes to save and return.</p>
+          <div class="shortcuts"><kbd>C</kbd> Change view <kbd>V</kbd> Cruise in free drive</div>
+        </div>
+        <div class="phoneHelp"><h3>Phone</h3><p>Pick a road and press Start driving. On a phone, turn sideways and steer to start cruising in free drive. Drag the wheel or choose arrow buttons in Drive settings. For timed runs, tap Auto Gas. Tap Brake to stop cruising.</p><p>Hold the gas pedal. For hands-free acceleration, tap Auto Gas, including in a time trial. You still steer. Tap the camera icon to cycle through views. Try a wider view if you’re missing the next bend.</p>
+          <h3>Easy drive</h3><p>In free drive, Auto Gas now slows before bends and gently corrects your course when you let go. Steer to take over or brake to cancel Auto Gas. You can turn off Easy drive in settings. If the game keeps stuttering on Automatic or Lite, it can switch to Smooth without restarting your drive.</p>
+          <h3>Save & return</h3><p>Use Routes to save and leave. Choose Resume on the home screen to pick up a saved drive.</p><a href="/how-to-play/">How to play →</a>
+        </div>
+      </div>
+    </section>
+    <section id="drive-options">
+      <div class="folio">04 / Free drive</div><h2>Drive settings</h2>
+      <div class="tuning">
+        <div><h3>Graphics</h3><p>On mobile, the game loads a smaller set of files to get you moving. Leave graphics on Automatic for your first trip. On a fast connection and a device that can keep up, trees, shadows and reflections sharpen as you drive. Detail drops again if the frame rate falls.</p><small>Automatic · Lite · Smooth · HD textures</small></div>
+        <div><h3>Weather</h3><p>Learn a bend in sunshine, then drive it again in rain. Watch how early you need to brake on the wet road. Choose fog or snow for a shorter view ahead, or let the weather change as you go.</p><small>Changing · Clear · Rain · Snow · Fog</small></div>
+        <div><h3>Music</h3><p>Choose Afterglow for an evening drive or Highline for a mountain run. Turn music off to hear the road.</p><small>Afterglow · Highline · Off</small></div>
+      </div>
+      <button type="button" data-open="settings">Drive settings ↗</button>
+    </section>
+    <section id="garage-guide">
+      <div class="folio">05 / Garage</div><h2>Cars & paint</h2><p>Earn 5 coins for every new 100 m. Repeating the same stretch doesn’t pay again. Unlocking paint gives you a bonus.</p>
+      <div class="lineup"><article><img loading="lazy" decoding="async" fetchpriority="low" width="768" height="384" src="/covers/car-stock.webp" alt=""><div><h3>Factory car</h3><small>◉ 0</small><p>The starting car for every time trial</p></div></article><article><img loading="lazy" decoding="async" fetchpriority="low" width="768" height="384" src="/covers/car-apex.webp" alt=""><div><h3>Corsa 6S · Apex</h3><small>◉ 40</small><p>Up to 12% more grip while turning</p></div></article><article><img loading="lazy" decoding="async" fetchpriority="low" width="768" height="384" src="/covers/car-pulse.webp" alt=""><div><h3>Strale 82 · Pulse</h3><small>◉ 125</small><p>Extra acceleration below 80 km/h</p></div></article><article><img loading="lazy" decoding="async" fetchpriority="low" width="768" height="384" src="/covers/car-storm.webp" alt=""><div><h3>Falco R · Storm</h3><small>◉ 260</small><p>Up to 18% more grip on wet roads</p></div></article></div>
+      <div class="spread"><div><h3>Your first upgrade</h3><p>800 new metres earn 40 coins for Apex, even without paint bonuses. Equip it in the Garage before your next free drive.</p><p>Auto skills · Free drive only</p>
+        <button type="button" data-open="garage">Garage ↗</button> <a href="/cars/">Cars & paint →</a></div>
+        <div><h3>Unlock paint</h3><ul class="finishes"><li><b><i style="background:#ffb119"></i>Solar</b><span>Keep moving in one drive · 10 s</span><strong>+20 ◉</strong></li><li><b><i style="background:#00e2bd"></i>Laguna</b><span>Keep moving in one drive · 60 s</span><strong>+40 ◉</strong></li><li><b><i style="background:#ff347d"></i>Neon Rose</b><span>Keep moving in one drive · 180 s</span><strong>+80 ◉</strong></li><li><b><i style="background:#47baff"></i>Glacier</b><span>Explore 500 m on each of 3 roads</span><strong>+60 ◉</strong></li><li><b><i style="background:#ac75ff"></i>Iris</b><span>Finish the daily 3 km</span><strong>+50 ◉</strong></li></ul></div>
+      </div>
+    </section>
+    <section class="spread duel" id="challenge-guide">
+      <div><div class="folio">06 / Daily challenge</div><h2>Race a friend</h2><p>Race the clock over 3 km. Send a friend your time to beat on the same road, in the same car and weather.</p>
+        <p>Daily · 3 / 6 / 12 km &nbsp; Weekly · 24 km</p>
+        <button type="button" data-open="daily">Race a friend ↗</button> <a href="/daily-challenge/">Daily challenge →</a>
+      </div>
+      <ol><li>Open the daily challenge and start the trial. The car is stock. Changing car, mode or weather ends the attempt.</li><li>Finish 3 km to save your best time in this browser. Select Challenge a friend to share or copy the link.</li><li>Your friend drives separately. The result shows the gap in seconds. The link works on the day of the run and the next six UTC dates.</li></ol>
+    </section>
+    <section class="spread" id="help">
+      <div><div class="folio">07 / Driver’s guide</div><h2>Help & FAQ</h2><p>Playing on a phone, fixing slow loads and keeping your cars and progress.</p><a href="/updates/">What’s new →</a> <a href="/faq/">Help & FAQ →</a></div>
+      <div><details><summary>Do I need an app or APK?</summary><p>No. Open stradagame.com in a browser with WebGL 2 on your phone or computer. Pick a road and play for free. You need an internet connection to load the scenery.</p></details><details><summary>Slow or stuck loading?</summary><p>Check your connection. Return to Routes, open Drive settings and select Graphics → Lite. If WebGL 2 is unavailable, try a browser with hardware acceleration. If driving feels choppy, try Smooth.</p></details><details><summary>Why is the screen black when I start?</summary><p>The menu can appear even if your browser cannot draw the 3D scene. Try opening the game directly in an updated browser with WebGL 2 enabled. If it worked earlier, close other graphics-heavy tabs and try the same road again in Lite.</p></details><details><summary>Why did Auto Gas stop?</summary><p>Brake before a tight bend. This also cancels Auto Gas. Tap it again to resume automatic acceleration.</p></details><details><summary>How do I unlock a car?</summary><p>Earn 5 coins for each new 100 m. Spend 40 in the Garage for Apex cornering grip, 125 for Pulse acceleration or 260 for Storm wet grip. Skills work in free drive.</p></details><details><summary>Where is my progress saved?</summary><p>This browser stores your route, coins and cars on this site. Clearing site data resets your garage.</p></details><details><summary>Can I race a friend?</summary><p>Finish the daily 3 km trial and share your time. A friend can try the same road and weather in a stock car for seven UTC dates, including today. You drive separately. Times are for friendly comparison only.</p></details><details><summary>Is this free to play?</summary><p>Yes. All routes are open without a download or account. Use a browser with WebGL 2 and try Lite in Drive settings on slower devices.</p></details></div>
+    </section>
+  </div>
+<footer>
+<p>StradaGame is built on an open-source game with extensive custom development.</p>
+<details id="privacy"><summary>Privacy &amp; analytics</summary><p>Your garage and progress stay in this browser. Google Analytics measures visits, route choices, your device's graphics chip and memory tier, loading errors and driving milestones. We disable advertising signals and skip analytics for Global Privacy Control or Do Not Track. Choosing Car radio streams audio directly from the radio station’s server.</p><p>StradaGame receives your message and game diagnostics. Do not include personal details.</p></details>
+<p><button type="button" id="footerFeedback" class="textLink">Leave feedback</button></p>
+</footer>
+</main>
+<dialog id="options" aria-label="Drive settings">
+<form method="dialog"><button class="dismiss" aria-label="Close">×</button><h2>Drive settings</h2>
+<label>Graphics<select id="graphics"><option value="auto">Automatic</option><option value="lite">Lite</option><option value="smooth">Smooth</option><option value="hd">HD textures</option></select></label>
+<label>Weather<select id="weather"><option value="changing">Changing</option><option value="dry">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select></label>
+<label>Music<select id="music"><option value="saved">Saved</option><option value="0">Afterglow</option><option value="1">Highline</option><option value="off">Off</option></select></label>
+<label>Steering<select id="steering"><option value="wheel">Wheel</option><option value="buttons">Arrows</option></select></label>
+<label id="easyOption"><span>Easy drive<small>Auto Gas slows for bends and helps you steer in free drive.</small></span><input id="easy" type="checkbox" checked></label>
+<label>Auto gas on first steer · Free drive<input id="assist" type="checkbox" checked></label>
+<label id="photoOption"><span>Auto postcards<small>Capture game scenery on this device. Share only when you choose.</small></span><input id="autoPhotos" type="checkbox" checked></label>
+<label>Touch controls<input id="pad" type="checkbox"></label>
+<button type="button" id="feedbackFromSettings">Leave feedback</button>
+<button type="button" id="resetTips">Show tips again</button><button class="done">Done</button></form>
+</dialog>
+<dialog id="book"></dialog>
+<span id="reward" hidden role="status"></span>
+<span id="goal" hidden></span>
+<span id="dailyCount" hidden></span>
+<div hidden id="guide"  role="status"></div>
+<aside hidden id="coach" role="status"><span></span><button aria-label="Skip tips" title="Skip tips">×</button></aside><button hidden id="retry"></button><button hidden id="changeRoute"></button>
+<button id="fm" hidden aria-controls="deck" aria-expanded="false">♫ FM</button>
+<section id="deck" hidden>
+  <div><strong>STRADA / FM</strong><button id="star">☆</button><button id="fold">⌄</button></div>
+  <div><select id="band"></select><select id="station"></select></div>
+  <audio id="radio" controls preload="none"></audio>
+  <div><button id="prev">◀</button><button id="restore"></button><button id="next">▶</button></div>
+  <small id="hint"></small>
+</section>
+<script type="application/json" id="language-pack">{"tips":{"ready":"Tips enabled","steer":"Steer","gas":"Accelerate","camera":"Change view","cameraTip":"Tap the camera at the top right to change view","coinHint":"+5 coins per new 100 m · Apex costs 40","postHint":"First postcard ready in Passport","raceHint":"Try the daily 3 km after this drive","skip":"Skip tips"},"ui":{},"engine":{},"ranwu":{"油门":"GAS","刹车":"Brake","自动油门":"Auto gas","自动已开":"AUTO ON","左转":"Left","右转":"Right","暂停":"Pause","继续驾驶":"Resume","重新开始":"Restart","返回":"Back","选择":"Select","换车":"Change car","车库":"Garage","上次的进度":"Saved drive","继续行程":"Continue drive","路线地图":"Route map","路线":"The route","公路赛":"Road race","计时赛":"Time trial","开始计时赛":"Start time trial","开始公路赛":"Start race","出发":"Start","再赛一场":"Race again","自由驾驶":"Free drive","退出比赛":"Leave race","退出计时赛":"Leave time trial","切换到自由驾驶":"Switch to free drive","分段用时":"Sector times","排名":"Standings","终点":"Finish","拍照模式":"Photo mode","保存照片":"Save photo","退出":"Exit","设置":"Settings","操作说明":"Controls","复位修车":"Repair","自驾巡航":"Cruise","退出巡航":"Stop cruise","正在打开路线":"Opening the route","正在加载地形":"Loading the landscape","正在铺设道路":"Preparing the road","正在准备光照":"Preparing the light","驾驶":"Drive","转向":"Steer","加速":"Accelerate","刹车或倒车":"Brake / Reverse","手刹":"Handbrake","复位并修车":"Recover & repair","切换视角":"Camera","切换声音":"Toggle audio","向后看":"Look back","左右查看":"Look left / right","返回起点":"Back to the start","将从起点重新开始全程。":"This will restart the entire route.","自定义":"Customise","恢复原样":"Restore original","风景起点":"Scenic starts","难度":"Difficulty","对手":"Rival","画质":"Graphics","分辨率":"Resolution","帧率上限":"Frame limit","光照":"Lighting","天气":"Weather","转向辅助":"Steering","变速箱":"Transmission","仪表盘":"Instruments","计时赛对手":"Trial rival","驾驶手套":"Driver gloves","车流":"Traffic","动态模糊":"Motion blur","碰撞视角":"Crash camera","手柄振动":"Controller vibration","速度单位":"Speed units","引擎和音效":"Engine & effects","音乐":"Music","曲目":"Track","显示帧率":"Show FPS","全屏":"Fullscreen","开":"On","关":"Off","自动":"Auto","自适应":"Adaptive","固定":"Fixed","低":"Low","中":"Medium","高":"High","抵达终点":"Drive complete","再开一次":"Drive again","行驶里程":"Distance","行驶用时":"Time","超车次数":"Overtakes","最高时速":"Top speed","沿途变化":"Changing","雨后":"After rain","雨天":"Rain","晴天":"Dry","下雪":"Snow","山雾":"Fog","当地预报":"Local forecast","午后":"Afternoon","随行程变化":"Journey","日落":"Sunset","追尾视角":"Chase","驾驶舱":"Cockpit","广角":"Wide","引擎盖":"Hood","车头":"Bumper","换挡拨片":"Paddles","前往":"Travel","简洁":"Minimal","完整":"Full","舒适":"Tour","运动":"Sport","屏幕刷新率":"Display","保存":"Save","隐藏":"Hide","理想用时":"Ideal time","重新计时":"Retry trial","标准":"Standard","第一人称":"First person","普通":"Normal","光圈":"Aperture","对焦":"Focus","变焦":"Zoom","角度":"Angle","名次":"Position","一路向远方":"Strada","制动":"Brake","视角":"Camera","菜单":"Menu","巡航":"Cruise","准备出发":"Opening the route","基于开源 Strada 改编":"Extensively adapted from an open-source game","向右沿湖":"Right by lake","左弯":"Left bend","沿湖左弯":"Lake left","右回头弯":"Right hairpin","连续左弯":"Successive lefts","营地在左 · 直行":"Straight past camp","急左弯":"Sharp left","右弯":"Right bend","沿湖右弯":"Lake right","瓦巴村 · 穿村":"Through Waba","左接右弯":"Left then right","急右弯":"Sharp right","湖口右弯":"Right at outlet","浅滩左弯":"Left at shallows","沿河右弯":"River right","右接左弯":"Right then left","连续右弯":"Successive rights","左回头弯":"Left hairpin","本段终点":"Finish","当前":"Now","已到达":"Arrived","然乌镇 · 下湖":"Ranwu","湖畔瓦巴村":"Waba","下湖西岸":"West shore","帕隆藏布":"Parlung Tsangpo","峡谷连弯":"Gorge bends","河谷暮色":"Valley dusk"}}</script>
+<script type="module" src="/main.js"></script></body></html>

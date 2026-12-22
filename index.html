@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07131c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2307131c'/%3E%3Cpath d='M4 28h32M7 24l4-9h18l4 9M14 15l3-6h6l3 6' fill='none' stroke='%23ffc46b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='29' r='3' fill='%238fe6c8'/%3E%3Ccircle cx='28' cy='29' r='3' fill='%238fe6c8'/%3E%3C/svg%3E">
+<title>Veloce Scenica — Scenic driving</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ───────────────────────── HOME ───────────────────────── -->
+  <section class="screen active" id="home">
+    <header class="topbar">
+      <button class="brand" data-nav="home" aria-label="Veloce Scenica home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28h32M7 24l4-9h18l4 9M14 15l3-6h6l3 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="29" r="3" fill="currentColor"/><circle cx="28" cy="29" r="3" fill="currentColor"/></svg>
+        <span>Veloce <em>Scenica</em></span>
+      </button>
+      <nav class="main-nav">
+        <button class="nav-link active" data-nav="home">Drive</button>
+        <button class="nav-link" data-nav="garage">Garage</button>
+        <button class="nav-link" data-nav="passport">Passport</button>
+        <button class="nav-link" data-nav="daily">Challenge</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+        <div class="wallet" title="Coins"><span class="coin">◉</span><span id="coinsTop">0</span></div>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="hero-card">
+        <div class="hero-art" id="heroArt"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <div class="eyebrow" id="routeCountry">ITALY · ROUTE 01 / 19</div>
+          <h1 id="routeTitle">Passo Sera</h1>
+          <p class="tagline" id="routeTagline">Lakeside bends in the last light.</p>
+          <div class="route-meta"><span id="routeKm">24 km</span><span class="dot">·</span><span id="routeSide">Keep right</span><span class="dot">·</span><span id="routeWeather">Clear</span></div>
+          <div class="route-picker">
+            <button class="round-btn" id="prevRoute" aria-label="Previous route">‹</button>
+            <div class="route-strip" id="routeStrip"></div>
+            <button class="round-btn" id="nextRoute" aria-label="Next route">›</button>
+          </div>
+          <div class="mode-row">
+            <button class="primary" id="btnFree"><span>Free drive</span><small>No clock · save &amp; return</small></button>
+            <button class="secondary" id="btnTrial"><span>Time trial</span><small id="trialLabel">3 km · beat your best</small></button>
+            <button class="secondary" id="btnDaily"><span>Daily challenge</span><small>Share your time</small></button>
+          </div>
+          <div class="trial-picker" id="trialPicker">
+            <span class="label">Trial length</span>
+            <button data-km="3" class="active">3 km</button><button data-km="6">6 km</button><button data-km="12">12 km</button><button data-km="24">24 km</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-block">
+          <h3>Your drive</h3>
+          <div class="stat-row"><span>Road explored</span><b id="statExplored">0 km</b></div>
+          <div class="stat-row"><span>Best 3 km</span><b id="statBest">—</b></div>
+          <div class="stat-row"><span>Postcard stamps</span><b id="statStamps">0</b></div>
+          <div class="stat-row"><span>Medals</span><b id="statMedals">0</b></div>
+          <button class="wide-btn ghost-btn" id="btnResume" disabled>Resume saved drive</button>
+        </div>
+        <div class="panel-block">
+          <h3>Drive settings</h3>
+          <label class="field"><span>Weather</span>
+            <select id="homeWeather"><option value="route">Route default</option><option value="clear">Clear</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="changing">Changing</option></select>
+          </label>
+          <label class="field"><span>Music</span>
+            <select id="homeMusic"><option value="afterglow">Afterglow</option><option value="highline">Highline</option><option value="off">Off · hear the road</option></select>
+          </label>
+          <div class="current-car">
+            <div class="car-silhouette" id="homeCarArt"></div>
+            <div><small>Equipped</small><b id="homeCarName">Factory</b></div>
+          </div>
+        </div>
+        <div class="panel-hint">Keyboard: <kbd>W</kbd> gas · <kbd>A</kbd><kbd>D</kbd> steer · <kbd>S</kbd> brake · <kbd>C</kbd> camera · <kbd>V</kbd> auto gas. On a phone, use the wheel or tilt.</div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ───────────────────────── GARAGE ───────────────────────── -->
+  <section class="screen" id="garage">
+    <header class="subbar"><button class="back" data-nav="home">‹ Back</button><h2>Garage</h2><div class="wallet"><span class="coin">◉</span><span id="coinsGarage">0</span></div></header>
+    <div class="page-body">
+      <p class="lead">Earn 5 coins for every new 100 m of road. Repeating a stretch does not pay again on the same route.</p>
+      <h3 class="section-head">Cars</h3>
+      <div class="card-grid" id="carGrid"></div>
+      <h3 class="section-head">Paint</h3>
+      <div class="paint-grid" id="paintGrid"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── PASSPORT ─────────────────────── -->
+  <section class="screen" id="passport">
+    <header class="subbar"><button class="back" data-nav="home">‹ Back</button><h2>Passport</h2><div class="wallet"><span class="coin">◉</span><span id="coinsPassport">0</span></div></header>
+    <div class="page-body">
+      <div class="passport-head">
+        <div><span class="eyebrow">TRAVEL RECORD</span><h3 id="passportSummary">0 km across 0 roads</h3></div>
+        <button class="ghost-btn" id="exportSave">Export save</button>
+      </div>
+      <div class="stamp-grid" id="stampGrid"></div>
+      <h3 class="section-head">Postcards</h3>
+      <div class="photo-grid" id="photoGrid"><p class="empty">No postcards yet. Tap the camera while driving.</p></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── DAILY ─────────────────────── -->
+  <section class="screen" id="daily">
+    <header class="subbar"><button class="back" data-nav="home">‹ Back</button><h2>Daily challenge</h2><div class="wallet"><span class="coin">◉</span><span id="coinsDaily">0</span></div></header>
+    <div class="page-body narrow">
+      <p class="lead">One road, one car, one distance. Post a time and send the link to a friend — they drive it separately and see the gap.</p>
+      <div class="daily-card">
+        <div class="eyebrow" id="dailyDate">TODAY · UTC</div>
+        <h3 id="dailyRoute">—</h3>
+        <p id="dailyDesc">A seeded course for everyone today.</p>
+        <div class="trial-picker" id="dailyLength"><button data-km="3" class="active">3 km</button><button data-km="6">6 km</button><button data-km="12">12 km</button><button data-km="24">24 km</button></div>
+        <div class="stat-row"><span>Your best today</span><b id="dailyBest">—</b></div>
+        <button class="primary wide-btn" id="btnStartDaily">Start the trial</button>
+      </div>
+      <div class="daily-card" id="friendCard">
+        <div class="eyebrow">RACE A FRIEND</div>
+        <h3>Compare a time</h3>
+        <p>Paste a challenge link to see the gap on the same road.</p>
+        <div class="inline-field"><input id="friendLink" placeholder="…/index.html#trial=…"><button class="ghost-btn" id="checkFriend">Compare</button></div>
+        <p id="friendResult" class="result-line"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── SETTINGS ─────────────────────── -->
+  <section class="screen" id="settings">
+    <header class="subbar"><button class="back" data-nav="home">‹ Back</button><h2>Settings</h2><span></span></header>
+    <div class="page-body narrow">
+      <div class="settings-list">
+        <label class="field"><span>Graphics</span><select id="setGraphics"><option value="auto">Automatic</option><option value="lite">Low</option><option value="smooth">Medium</option><option value="hd">High</option><option value="ultra">Ultra</option><option value="cinematic">Cinematic</option></select></label>
+        <details id="fineTune"><summary>Advanced graphics</summary></details>
+        <label class="field"><span>Weather</span><select id="setWeather"><option value="route">Route default</option><option value="clear">Clear</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="changing">Changing</option></select></label>
+        <label class="field"><span>Music</span><select id="setMusic"><option value="afterglow">Afterglow</option><option value="highline">Highline</option><option value="off">Off</option></select></label>
+        <label class="field"><span>Steering</span><select id="setSteering"><option value="wheel">Drag wheel</option><option value="arrows">Arrow buttons</option><option value="tilt">Tilt device</option></select></label>
+        <label class="field"><span>Volume</span><input id="setVolume" type="range" min="0" max="1" step="0.05"></label>
+        <label class="toggle"><span><b>Easy drive</b><small>Auto Gas slows for bends and helps you steer.</small></span><input id="setAssist" type="checkbox"></label>
+        <label class="toggle"><span><b>Auto Gas</b><small>Hands-free acceleration. You still steer.</small></span><input id="setAuto" type="checkbox"></label>
+        <label class="toggle"><span><b>Automatic postcards</b><small>Capture scenery at photo stops on this device.</small></span><input id="setAutoPhoto" type="checkbox"></label>
+        <label class="toggle"><span><b>Reduce motion</b><small>Softer camera movement and no particles.</small></span><input id="setReduce" type="checkbox"></label>
+      </div>
+      <div class="danger-zone">
+        <button class="ghost-btn" id="importSave">Import save</button>
+        <button class="danger-btn" id="resetSave">Reset progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── DRIVE ─────────────────────── -->
+  <section class="screen" id="drive">
+    <canvas id="view" aria-label="Driving view" tabindex="0"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="objective">
+        <div class="routeUnit">
+          <div class="objectiveTitle"><span id="hudPlace">SAN LUCA</span><span class="trackRule"><i id="hudBar"></i></span></div>
+          <div class="nextLeg"><svg viewBox="0 0 24 24" fill="none" class="waypoint" aria-hidden="true"><path d="M12 1.65 22.35 12 12 22.35 1.65 12Z" stroke="currentColor" stroke-width="2.35"/><path d="M12 8.95 15.05 12 12 15.05 8.95 12Z" fill="currentColor"/></svg><span id="hudWaypointName">Val di Rocca</span><span id="hudDistance">0.00 km</span></div>
+        </div>
+      </div>
+
+      <div class="journey">
+        <div class="journey-actions"><button id="hudRoutes">⇄ &nbsp;Routes</button><button id="hudFM">♫ &nbsp;FM</button></div>
+        <div class="hud-postcard" id="hudPostcard">
+          <span id="hudPostcardText">Postcard · 0 / 24 km ◉ 0</span>
+          <div class="hud-postcard-line"><i id="hudPostcardBar"></i></div>
+        </div>
+      </div>
+      <div class="corner">
+        <div class="quick">
+          <button id="hudPhoto" aria-label="Photo" title="Photo"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+          <button id="hudSound" aria-label="Mute" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+          <i></i>
+          <button id="hudPause" aria-label="Pause" title="Pause">❚❚</button>
+        </div>
+      </div>
+
+      <div class="navigator">
+        <canvas id="minimap" width="240" height="240" aria-label="Route ahead"></canvas>
+        <div class="minimap-n">N</div>
+      </div>
+
+      <div class="instruments">
+        <svg class="rpm" id="tachSvg" viewBox="0 0 264 264" aria-label="Tachometer">
+          <g id="tachTicks"></g>
+          <path id="tachArc" d="" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="3.5" stroke-linecap="round"/>
+          <path id="tachRedArc" d="" fill="none" stroke="#ff634a" stroke-width="3.5" stroke-linecap="round"/>
+          <g id="tachNums" fill="rgba(255,255,255,0.88)" font-size="13" font-family="Bahnschrift,Arial Narrow,Arial,sans-serif" text-anchor="middle"></g>
+          <g id="tachNeedle">
+            <path d="M128 4h8l-4 34Z" fill="#ffc451"/>
+          </g>
+        </svg>
+        <span id="gearBox">3</span>
+        <span id="tachSpeed">0</span>
+        <span id="units">KM/H</span>
+        <div class="assists"><span id="driveModeLabel">TOUR</span></div>
+      </div>
+
+      <div class="hud-controls-left">
+        <div class="steering-wrap">
+          <button id="steerLeft" aria-label="Steer left">‹</button>
+          <div id="steerZone"><div class="steering-wheel" id="steeringWheel">
+            <div class="wheel-ring"></div>
+            <div class="wheel-spoke wheel-spoke-h"></div>
+            <div class="wheel-spoke wheel-spoke-v"></div>
+            <div class="wheel-hub">V</div>
+          </div></div>
+          <button id="steerRight" aria-label="Steer right">›</button>
+          <button class="auto-gas" id="autoGasPill" aria-pressed="false">AUTO<br>GAS</button>
+        </div>
+      </div>
+
+      <div class="hud-controls-right">
+        <div class="pedals">
+          <button class="pedal brake" id="touchBrake" aria-label="Brake"><span class="pedal-face"><span class="pedal-label">BRAKE</span></span></button>
+          <button class="pedal gas" id="touchGas" aria-label="Gas"><span class="pedal-face"><span class="pedal-label">GAS</span></span></button>
+        </div>
+        <button class="horn-btn" id="btnHorn" aria-label="Horn"><svg viewBox="0 0 24 24"><path d="M3 10h6l9-6v16l-9-6H3ZM6 14l2 6h3l-1-5M21 9v6"/></svg></button>
+      </div>
+
+      <div class="ghost-readout" id="ghostReadout" hidden>GHOST</div>
+    </div>
+
+<div class="overlay" id="pauseOverlay" hidden>
+      <div class="modal">
+        <span class="eyebrow">PAUSED</span><h2 id="pauseTitle">Take a breath</h2>
+        <p id="pauseInfo">Your drive is saved in this browser.</p>
+        <button class="primary wide-btn" id="btnResumeDrive">Resume</button>
+        <button class="ghost-btn wide-btn" id="btnSaveExit">Save &amp; return</button>
+        <button class="ghost-btn wide-btn" id="btnRestart">Restart drive</button>
+        <button class="ghost-btn wide-btn" id="btnSettingsFromDrive">Settings</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="resultOverlay" hidden>
+      <div class="modal result-modal">
+        <span class="eyebrow" id="resultEyebrow">ROUTE COMPLETE</span>
+        <h2 id="resultTitle">Beautiful drive.</h2>
+        <div class="result-time" id="resultTime">—</div>
+        <div class="stars" id="resultStars"></div>
+        <p id="resultDetail"></p>
+        <div class="result-actions">
+          <button class="primary" id="btnResultPhoto">Postcard</button>
+          <button class="ghost-btn" id="btnShare">Share time</button>
+          <button class="ghost-btn" id="btnAgain">Drive again</button>
+          <button class="ghost-btn" id="btnResultHome">Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="postcardOverlay" hidden>
+      <div class="modal postcard-modal">
+        <span class="eyebrow">POSTCARD</span>
+        <canvas id="postcardCanvas" width="960" height="600"></canvas>
+        <p id="postcardCaption"></p>
+        <div class="result-actions">
+          <button class="primary" id="btnDownload">Save image</button>
+          <button class="ghost-btn" id="btnSharePhoto">Share link</button>
+          <button class="ghost-btn" id="btnClosePhoto">Back to drive</button>
+        </div>
+      </div>
+    </div>
+  
+  </section>
+
+  <div id="loadingOverlay" class="loading" hidden>Loading San Luca…</div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

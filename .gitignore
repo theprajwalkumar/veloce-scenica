@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.log
+npm-debug.log*
+artifacts/graphics-audit/pass1*
+artifacts/graphics-audit/*-sheet.jpg

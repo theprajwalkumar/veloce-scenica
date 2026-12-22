@@ -1,0 +1,12 @@
+{
+  "name": "veloce-scenica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An original scenic driving game inspired by the public StradaGame mechanic set.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs && for f in src/*.js; do node --input-type=module --check < \"$f\"; done"
+  }
+}
