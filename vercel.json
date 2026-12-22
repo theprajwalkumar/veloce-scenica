@@ -1,0 +1,26 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Static site; no install needed'",
+  "buildCommand": "echo 'Static site; no build needed'",
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.ktx2",
+      "headers": [
+        { "key": "Content-Type", "value": "image/ktx2" }
+      ]
+    }
+  ]
+}
