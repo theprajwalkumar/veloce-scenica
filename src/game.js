@@ -1,4 +1,4 @@
-import { sampleAt } from './routes.js'
+import { sampleAt, rightOf } from './routes.js'
 import { CARS, get, claimDistance, claimCityBlock, recordFinish, recordStage, recordDaily, recordStamp, checkUnlocks, setSetting } from './progress.js'
 import * as audio from './audio.js'
 
@@ -75,9 +75,8 @@ export class Drive {
 
   _tilt(e) {
     if (e.gamma == null) return
-    // The chase camera looks along +Z, so screen-right is world -X. Inverting
-    // here keeps tilt input consistent with the visible car direction.
-    this.input.touchSteer = -clamp(e.gamma / 26, -1, 1)
+    // Use the same sign as the touch wheel, with a small neutral zone.
+    this.input.touchSteer = Math.sign(e.gamma)*clamp((Math.abs(e.gamma)-2)/24,0,1)
   }
 
   setTouch(name, value) {
@@ -156,7 +155,7 @@ export class Drive {
     if(!st.city)st.d = clamp(st.d + (hit.dNudge || 0), 0, this.goal + 2)
     st.lateral = clamp(st.lateral + (hit.push || 0), -46, 46)
     if(st.city)st.city.h+=hit.yaw||0
-    else st.headingError = clamp(st.headingError + (hit.yaw || 0), -1.05, 1.05)
+    else st.headingError += hit.yaw || 0
     st.throttle = false
     st.braking = true
     st.collisionCooldown = Math.max(st.collisionCooldown || 0, .65)
@@ -172,10 +171,8 @@ export class Drive {
 
   step(dt) {
     const st = this.state
-    const s = sampleAt(this.world.centerline, st.d)
     const wetFactor = ['clear','fog','overcast','golden','sunset','night'].includes(this.world.weather) ? 1 : (this.car.id === 'storm' ? 1.18 : 0.82)
     const grip = 9.6 * this.car.grip * wetFactor
-    const assist = this.settings.assist
     const auto = this.settings.autoGas
 
     // Auto Gas looks down the road and eases off before hard bends.
@@ -199,17 +196,16 @@ export class Drive {
       }
     }
 
-    // Steering: keyboard, wheel, tilt or assist. Positive steer turns the car
+    // Steering: keyboard, wheel or tilt. Positive steer turns the car
     // toward screen-left (+X under the chase camera), so visible right input
     // must produce a negative steer target.
     let steerTarget = (this.input.left ? 1 : 0) - (this.input.right ? 1 : 0)
     if (Math.abs(this.input.touchSteer) > Math.abs(steerTarget)) steerTarget = -this.input.touchSteer
-    if (assist && !steerTarget) steerTarget = clamp(-st.lateral * 0.055 - st.headingError * 1.7, -0.38, 0.38)
     st.collisionCooldown = Math.max(0, (st.collisionCooldown || 0) - dt)
-    if (st.collisionCooldown > 0) {
-      // Cooldown suppresses repeat impacts, not the driver's inputs.
-      if (!steerTarget || assist) st.headingError *= Math.exp(-3.2 * dt)
-    }
+    // Easy Drive only softens the driver's input at speed. Releasing the
+    // controls stops yaw immediately, without changing the car's heading.
+    if(this.settings.assist)steerTarget/=1+Math.max(0,st.speed-10)*.045
+    if(st.steer*steerTarget<=0)st.steer=0
     st.steer += (steerTarget - st.steer) * Math.min(1, dt * 9)
     st.throttle = targetThrottle
     st.braking = targetBrake
@@ -225,7 +221,7 @@ export class Drive {
         const accel=targetThrottle?this.car.accel*(1-st.speed/this.car.top):0
         st.speed=clamp(st.speed+(accel-(targetBrake?this.car.brake:0)-.42-.0023*st.speed**2)*dt,0,this.car.top)
       }
-      this.world.cityMap.move(st,dt,this.car,assist)
+      this.world.cityMap.move(st,dt,this.car)
       st.elapsed+=dt
       audio.updateEngine(st,this.car,dt)
       if(st.d>=100){
@@ -235,27 +231,12 @@ export class Drive {
       return
     }
 
-    // Road turns beneath a straight car; steering rotates it back.
-    st.headingError -= s.k * st.speed * dt
     const turning=this.car.kind==='truck'?.73:this.car.kind==='bike'?1.12:1
-    st.headingError += st.steer * turning * (2.05 - Math.min(1.05, st.speed * 0.011)) * dt
-    st.headingError *= Math.exp(-(assist ? 1.45 : 0.22) * dt)
-    st.lateral += st.speed * Math.sin(st.headingError) * dt
-    st.lateral = clamp(st.lateral, -46, 46)
-
-    // Tyre limit: excessive cornering speed washes out and scrubs speed.
-    const lateralLoad = st.speed * st.speed * Math.abs(s.k)
-    if (lateralLoad > grip) {
-      const excess = lateralLoad - grip
-      st.headingError += Math.sign(s.k || 1) * excess * 0.000045 * dt * 12
-      st.speed -= excess * 0.0009 * dt
-    }
-
+    const yawRate=st.steer*turning*(2.05-Math.min(1.05,st.speed*.011))*Math.min(1,st.speed/3.5)
+    // Tyre scrub depends on the actual turn, not the road beneath the car.
+    st.speed-=Math.max(0,st.speed*Math.abs(yawRate)-grip)*.0009*dt
     st.offroad = Math.abs(st.lateral) > this.world.halfWidth - 0.15
-    if (st.offroad) {
-      st.speed -= st.speed * 1.15 * dt
-      st.headingError += Math.sign(st.lateral) * 0.12 * dt
-    }
+    if (st.offroad) st.speed -= st.speed * 1.15 * dt
 
     const boost = this.car.id === 'pulse' && st.speed < 22.2 ? 1.45 : 1
     if (st.throttle) st.speed += this.car.accel * boost * (1 - st.speed / this.car.top) * dt
@@ -263,7 +244,24 @@ export class Drive {
     st.speed -= (0.0023 * st.speed * st.speed + 0.42) * dt * (st.offroad ? 3.2 : 1)
     st.speed = clamp(st.speed, 0, this.car.top)
 
-    st.d += st.speed * Math.cos(st.headingError) * dt
+    // Move in world space, then project onto the route for rendering, traffic
+    // and progress. Changing road tangents must not turn the vehicle.
+    const line=this.world.centerline
+    const p=sampleAt(line,st.d),r=rightOf(p.h)
+    const heading=p.h+st.headingError+yawRate*dt
+    const step=st.speed*dt
+    const x=p.x+r.x*st.lateral+Math.sin(heading)*step
+    const z=p.z+r.z*st.lateral+Math.cos(heading)*step
+    let road=p
+    for(let i=0;i<4;i++){
+      const along=(x-road.x)*Math.sin(road.h)+(z-road.z)*Math.cos(road.h)
+      if(Math.abs(along)<1e-6)break
+      st.d=clamp(st.d+along/Math.max(.4,1-road.k*st.lateral),0,this.goal)
+      road=sampleAt(line,st.d)
+    }
+    const side=rightOf(road.h)
+    st.lateral=clamp((x-road.x)*side.x+(z-road.z)*side.z,-46,46)
+    st.headingError=heading-road.h
     st.elapsed += dt
     if (st.speed > 2) st.movingSeconds += dt
 

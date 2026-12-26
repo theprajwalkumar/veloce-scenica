@@ -44,8 +44,8 @@ ES modules require HTTP; opening `index.html` directly with `file://` will not w
 | Take postcard | `F` | ▣ button |
 | Pause | `Esc`, `P` | Ⅱ button |
 
-Easy Drive (default) gently centres the car. Auto Gas looks down the road and lifts for
-tight bends; you still steer. Both can be turned off for a more raw drive.
+Release steering to keep your current heading, even when the road curves.
+Easy Drive reduces steering sensitivity at speed. Auto Gas adjusts speed only.
 
 ## What is in the game
 

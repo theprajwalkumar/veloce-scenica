@@ -45,18 +45,13 @@ export function streetNetwork(data){
       return {x:saved.x,z:saved.z,h:saved.h}
     return {...start}
   }
-  function move(st,dt,car,assist){
+  function move(st,dt,car){
     const p=st.city
     const road=nearest(p.x,p.z)
     if(!road){Object.assign(p,start);st.speed=0;return}
-    const {s}=road
     const dir=st.reverse?-1:1
     const turning=car.kind==='truck'?1.22:car.kind==='bike'?2.45:1.94
     p.h+=dir*st.steer*turning*Math.min(1,st.speed/3.5)*dt
-    if(assist&&!st.reverse&&Math.abs(st.steer)<.03&&st.speed>1){
-      const diff=angle(s.h-p.h)
-      if(Math.abs(diff)<.42)p.h+=diff*Math.min(1,dt*2)
-    }
     const step=dir*st.speed*dt
     const x=p.x+sin(p.h)*step,z=p.z+cos(p.h)*step
     const next=nearest(x,z)
