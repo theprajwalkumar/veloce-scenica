@@ -1,0 +1,48 @@
+{
+  "stats": {
+    "fps": 200.3189792663477,
+    "p95": 8.599999994039536,
+    "max": 41.400000005960464,
+    "d": 44.683772453188965,
+    "city": {
+      "x": -56.79127166737403,
+      "z": 9.11382915122657,
+      "h": -1.7710231356354755,
+      "edge": false,
+      "street": "Deshbandhu Gupta Road"
+    },
+    "stats": {
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "WebGLRenderer",
+      "buffer": "1280×720",
+      "pixelRatio": 1,
+      "fps": 196.5,
+      "ms": 5.09,
+      "calls": 793,
+      "triangles": 966365,
+      "textures": 63,
+      "assetMs": 788,
+      "pending": [],
+      "failed": [],
+      "fallback": [],
+      "quality": "auto",
+      "dynamic": true,
+      "aniso": 8,
+      "models": 12,
+      "vehicle": "Verona / stock",
+      "environment": "HDR PMREM",
+      "terrain": "Paharganj street grid",
+      "lod": "wheels reduced · 1258 street segments",
+      "shadows": "1×1024 PCF soft",
+      "reflections": "cube",
+      "passes": [
+        "RenderPass",
+        "UnrealBloomPass",
+        "Film",
+        "OutputPass",
+        "SMAAPass"
+      ]
+    }
+  },
+  "errors": []
+}

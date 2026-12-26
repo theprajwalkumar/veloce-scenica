@@ -1,4 +1,4 @@
-// Original route catalog for Veloce Scenica.
+// Original route catalog for Prajwal's Timepass World.
 // Mechanics were reconstructed from the public Strada client (17 roads x 24 km,
 // left/right traffic, weather presets, progression), but every asset, palette,
 // road shape and line of game code here is independently authored.
@@ -128,7 +128,12 @@ export const BONUS_ROUTES = [
   },
 ]
 
-export const ALL_ROUTES = [...ROUTES, ...BONUS_ROUTES]
+export const DELHI = {
+  id:'delhi',name:'Delhi',country:'India',side:'left',theme:'city',time:'m',weather:'clear',
+  city:true,curve:0,hills:0,tagline:'Free roam through Paharganj, from Deshbandhu Gupta Road to the bazaar.',
+  colors:{top:'#5484b0',bottom:'#eed8bf',sun:'#ffe4bd',grass:'#636554',hill:'#856e55',rock:'#99785b',tree:'#45633c',water:'#486a74',road:'#444343'},
+}
+export const ALL_ROUTES = [DELHI, ...ROUTES, ...BONUS_ROUTES]
 export const routeById = (id) => ALL_ROUTES.find((r) => r.id === id) || ROUTES[0]
 
 export function mulberry32(seed) {

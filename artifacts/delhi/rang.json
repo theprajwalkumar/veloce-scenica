@@ -1,0 +1,48 @@
+{
+  "stats": {
+    "fps": 225.88535573753057,
+    "p95": 7.200000017881393,
+    "max": 11.300000011920929,
+    "d": 22.537421418257974,
+    "city": {
+      "x": -35.08736533340209,
+      "z": 13.518521779985191,
+      "h": -1.7710230582621398,
+      "edge": false,
+      "street": "Deshbandhu Gupta Road"
+    },
+    "stats": {
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "WebGLRenderer",
+      "buffer": "1280×720",
+      "pixelRatio": 1,
+      "fps": 220.7,
+      "ms": 4.53,
+      "calls": 658,
+      "triangles": 678369,
+      "textures": 53,
+      "assetMs": 631,
+      "pending": [],
+      "failed": [],
+      "fallback": [],
+      "quality": "auto",
+      "dynamic": true,
+      "aniso": 8,
+      "models": 12,
+      "vehicle": "truck / rang",
+      "environment": "HDR PMREM",
+      "terrain": "Paharganj street grid",
+      "lod": "wheels reduced · 1258 street segments",
+      "shadows": "1×1024 PCF soft",
+      "reflections": "cube",
+      "passes": [
+        "RenderPass",
+        "UnrealBloomPass",
+        "Film",
+        "OutputPass",
+        "SMAAPass"
+      ]
+    }
+  },
+  "errors": []
+}

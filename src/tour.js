@@ -37,7 +37,8 @@ export async function loadTour(scene,car,route,sample,width,disposed){
   const rubber=new T.MeshStandardMaterial({vertexColors:true,roughness:.84})
   const stone=new T.MeshStandardMaterial({vertexColors:true,roughness:.81})
   const brakes=[]
-  for(const wheel of car.userData.wheels){
+  const wheels=car.userData.kind ? [] : car.userData.wheels
+  for(const wheel of wheels){
     wheel.children.forEach(m=>m.visible=false)
     const hub=new T.Group()
     hub.rotation.y=Math.sign(wheel.position.x)*Math.PI/2
@@ -80,12 +81,12 @@ export async function loadTour(scene,car,route,sample,width,disposed){
     get lod(){return detail?'full':'reduced'},
     dispose(){Object.values(meshes).forEach(g=>g.dispose())},
     update(d,high){
-      car.userData.wheels.forEach((w,i)=>{
+      wheels.forEach((w,i)=>{
         brakes[i].position.copy(w.position)
         brakes[i].rotation.y=w.rotation.y+w.userData.hub.rotation.y
         if(high!==detail)for(const m of w.userData.hub.children)m.geometry=meshes[m.name+(high?'':'Low')]
       })
-      if(tile===Math.floor(d/24)&&detail===high)return
+      if(route.city||tile===Math.floor(d/24)&&detail===high)return
       tile=Math.floor(d/24);detail=high
       for(const m of Object.values(batches))m.count=0
       for(let s=Math.max(0,tile*24-48);s<Math.min(24000,tile*24+264);s+=24){

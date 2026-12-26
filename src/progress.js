@@ -9,6 +9,10 @@ export const CARS = [
   { id: 'pulse', name: 'Pulse', model: 'Strale 82', cost: 125, top: 63, accel: 6.6, brake: 14, grip: 1.04, perk: 'Strong acceleration below 80 km/h.' },
   { id: 'storm', name: 'Storm', model: 'Falco R', cost: 260, top: 61, accel: 5.8, brake: 15, grip: 1.18, perk: '18% more grip on wet roads.' },
   { id: 'aurora', name: 'Aurora', model: 'Veloce GT', cost: 900, top: 69, accel: 7.2, brake: 16, grip: 1.2, perk: 'Bonus car: highest top speed.' },
+  { id:'freight', kind:'truck', name:'Atlas', model:'Box truck', cost:0, top:35, accel:3.2, brake:10, grip:.84, perk:'High cab and steady cruising.' },
+  { id:'rang', kind:'truck', name:'Rangila', model:'Indian goods carrier', cost:0, top:30, accel:2.8, brake:9, grip:.8, perk:'Painted cargo bed and tandem rear axles.' },
+  { id:'dart', kind:'bike', name:'Dart', model:'Sport 600', cost:0, top:61, accel:7.6, brake:15, grip:1.19, perk:'Quick cornering on narrow roads.' },
+  { id:'vortex', kind:'bike', name:'Vortex', model:'Sport 1000', cost:0, top:68, accel:8, brake:16, grip:1.14, perk:'Full fairing and fast launches.' },
 ]
 
 export const PAINTS = [
@@ -24,6 +28,7 @@ export const PAINTS = [
 export const DEFAULT_SETTINGS = {
   graphics: 'auto',      // auto | lite | smooth | hd
   weather: 'route',      // route | clear | rain | snow | fog | changing
+  traffic: 'normal',     // off | light | normal | heavy
   music: 'afterglow',    // afterglow | highline | off
   steering: 'wheel',     // wheel | arrows | tilt
   assist: true,          // Easy drive
@@ -39,7 +44,7 @@ function fresh() {
     distance: 0,
     car: 'stock',
     paint: 'factory',
-    cars: ['stock'],
+    cars: CARS.filter(c=>!c.cost).map(c=>c.id),
     paints: ['factory'],
     roads: {},          // id -> { seen:[chunk numbers], best:{}, stamps:[], stars:{}, stage:0 }
     settings: { ...DEFAULT_SETTINGS },
@@ -59,7 +64,7 @@ function load() {
     const saved = JSON.parse(raw)
     const base = fresh()
     const merged = { ...base, ...saved, settings: { ...base.settings, ...(saved.settings || {}) } }
-    if (!Array.isArray(merged.cars) || !merged.cars.includes('stock')) merged.cars = ['stock']
+    merged.cars = [...new Set([...base.cars,...(Array.isArray(saved.cars)?saved.cars:[])])]
     if (!Array.isArray(merged.paints) || !merged.paints.includes('factory')) merged.paints = ['factory']
     merged.roads = merged.roads || {}
     merged.ghosts = merged.ghosts || {}
@@ -108,6 +113,17 @@ export function claimDistance(id, metres) {
 
 export function exploredMetres(id) {
   return roadState(id).seen.length * 100
+}
+
+export function claimCityBlock(id,{x,z}){
+  const seen=roadState(id).seen
+  const key=`${Math.floor(x/100)}:${Math.floor(z/100)}`
+  if(seen.includes(key))return 0
+  seen.push(key)
+  state.coins+=5
+  state.distance+=100
+  save()
+  return 5
 }
 
 export function canAfford(cost) { return state.coins >= cost }
@@ -240,6 +256,10 @@ export function bonusUnlocked(id) {
 
 export function resetProgress() {
   state = fresh()
+  try{
+    for(const route of ALL_ROUTES)localStorage.removeItem(`veloce:resume:${route.id}`)
+    localStorage.removeItem('veloce:delhi:pose')
+  }catch{}
   save()
 }
 

@@ -3,6 +3,7 @@ import * as P from './progress.js'
 import { createWorld } from './world.js'
 import { Drive } from './game.js'
 import * as audio from './audio.js'
+import { bindPlaylist } from './playlist.js'
 import { districtName } from './districts.js'
 
 const $ = (s, root = document) => root.querySelector(s)
@@ -103,7 +104,19 @@ const CAR_ART = {
   aurora: '<svg viewBox="0 0 220 70"><path d="M6 52h208l-10-18-34-8-24-14H82L58 28 26 36Z" fill="#d8dde0"/><path d="M84 16h46l26 16H62Z" fill="#21323c"/><path d="M36 40h148" stroke="#ffc46b" stroke-width="3"/><circle cx="58" cy="53" r="12" fill="#0a1116" stroke="#8fa3aa" stroke-width="4"/><circle cx="164" cy="53" r="12" fill="#0a1116" stroke="#8fa3aa" stroke-width="4"/></svg>',
 }
 function carArt(id, color = '#d8dde0') {
-  return 'data:image/svg+xml,' + encodeURIComponent((CAR_ART[id] || CAR_ART.stock).replaceAll('#d8dde0', color))
+  const kind=P.CARS.find(c=>c.id===id)?.kind
+  let svg=CAR_ART[id]||CAR_ART.stock
+  if(kind){
+    const truck=kind==='truck',indian=id==='rang'
+    const body=truck?`<path fill="${indian?'#c44827':'#d8dde0'}" d="M24 10h110v41H24z"/>
+      <path stroke="${indian?'#ffc46b':'#358aab'}" stroke-width="5" d="M24 20h110M24 38h110"/>
+      <path fill="#d8dde0" d="M138 13h33l15 22v19h-48z"/><path fill="#152b37" d="M145 17h24l10 17h-34z"/>`:
+      `<path stroke="#c2d4dd" stroke-width="5" fill="none" d="M65 49l41-8 30-26 19 34"/>
+      <path fill="#d8dde0" d="M42 20l54 8q18-21 39-5l-6-16 25 18-19 8-13 20H92L81 35z"/>
+      <path stroke="${id==='dart'?'#f29943':'#46b6c6'}" stroke-width="5" d="M94 40l34-10"/>`
+    svg=`<svg viewBox="0 0 220 70">${body}${(truck?(indian?[46,72,163]:[50,163]):[65,155]).map(x=>`<circle cx="${x}" cy="51" r="${truck?11:15}" fill="#101820" stroke="#8395a2" stroke-width="4"/><circle cx="${x}" cy="51" r="5" fill="#bac4ca"/>`).join('')}</svg>`
+  }
+  return 'data:image/svg+xml,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('#d8dde0',color))
 }
 
 function toast(text) {
@@ -139,7 +152,13 @@ function renderHome() {
   $('#routeCountry').textContent = `${route.country.toUpperCase()} · ROUTE ${String(selectedIndex + 1).padStart(2, '0')} / ${ALL_ROUTES.length}`
   $('#routeTitle').textContent = route.name
   $('#routeTagline').textContent = route.tagline
-  $('#routeKm').textContent = `${ROUTE_KM} km`
+  $('#routeKm').textContent = route.city?'Free roam':`${ROUTE_KM} km`
+  $('#trialPicker').hidden=$('#btnTrial').hidden=!!route.city
+  $('#btnFree span').textContent=route.city?'Explore Delhi':'Free drive'
+  $('#btnFree small').textContent=route.city?'Turn at any junction':'No clock · save & return'
+  $('#statBest').parentElement.hidden=!!route.city
+  $('#statMedals').parentElement.hidden=!!route.city
+  $('#statStamps').parentElement.hidden=!!route.city
   $('#routeSide').textContent = route.side === 'right' ? 'Keep right' : 'Keep left'
   const wx = P.get().settings.weather
   $('#routeWeather').textContent = wx === 'route' ? (route.weather === 'clear' ? 'Clear' : route.weather[0].toUpperCase() + route.weather.slice(1)) : wx
@@ -150,16 +169,24 @@ function renderHome() {
   preview.src = `public/assets/previews/${route.id}.jpg`
   $('#heroArt').style.backgroundImage = `url("${preview.src}")`
   const strip = $('#routeStrip')
-  strip.innerHTML = ALL_ROUTES.map((r, i) => `<button class="route-chip ${i === selectedIndex ? 'active' : ''} ${routeAvailable(r) ? '' : 'locked'}" data-i="${i}" title="${r.name}">${String(i + 1).padStart(2, '0')} ${r.bonus ? '✦' : ''}</button>`).join('')
+  if(!strip.children.length)strip.innerHTML=ALL_ROUTES.map((r,i)=>`<button class="route-chip" data-i="${i}" data-route="${r.id}" style="background-image:linear-gradient(0deg,#030d16f5,transparent 95%),url(public/assets/previews/${r.id}.jpg)">
+    <small>${String(i+1).padStart(2,'0')} / ${r.country}</small>${r.name}</button>`).join('')
+  for(const [i,button] of [...strip.children].entries()){
+    button.classList.toggle('active',i===selectedIndex)
+    button.classList.toggle('locked',!routeAvailable(ALL_ROUTES[i]))
+    button.setAttribute('aria-pressed',String(i===selectedIndex))
+  }
+  const active=strip.children[selectedIndex]
+  strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2
   $('#trialLabel').textContent = `${trialKm} km · beat your best`
   const explored = P.exploredMetres(route.id)
-  $('#statExplored').textContent = `${(explored / 1000).toFixed(1)} km`
+  $('#statExplored').textContent = route.city?`${rs.seen.length} blocks`:`${(explored / 1000).toFixed(1)} km`
   $('#statBest').textContent = rs.best[3] ? fmt(rs.best[3]) : '—'
   $('#statStamps').textContent = rs.stamps.length
   $('#statMedals').textContent = Object.values(rs.stars).reduce((a, b) => a + b, 0)
   const resumed = Drive.resumeDistance(route.id)
-  $('#btnResume').disabled = resumed < 100
-  $('#btnResume').textContent = resumed >= 100 ? `Resume · ${(resumed / 1000).toFixed(1)} km` : 'Resume saved drive'
+  $('#btnResume').disabled = resumed < (route.city?1:100)
+  $('#btnResume').textContent = !$('#btnResume').disabled ? `Resume · ${(resumed / 1000).toFixed(1)} km` : 'Resume saved drive'
   const car = P.CARS.find((c) => c.id === P.get().car) || P.CARS[0]
   const paint = P.PAINTS.find((p) => p.id === P.get().paint) || P.PAINTS[0]
   $('#homeCarArt').style.backgroundImage = `url("${carArt(car.id, paint.color)}")`
@@ -167,19 +194,21 @@ function renderHome() {
 }
 
 function selectRoute(i) {
-  selectedIndex = (i + ALL_ROUTES.length) % ALL_ROUTES.length
-  const r = ALL_ROUTES[selectedIndex]
+  const next = (i + ALL_ROUTES.length) % ALL_ROUTES.length
+  const r = ALL_ROUTES[next]
   if (!routeAvailable(r)) {
     toast(r.id === 'midnight' ? 'Reach 2,000 coins to unlock Midnight Coast' : 'Explore 100 km to unlock Sakura Ridge')
     return
   }
+  selectedIndex=next
   renderHome()
 }
 
 // ── garage ────────────────────────────────────────────────────────────────
 function renderGarage() {
   const s = P.get()
-  $('#carGrid').innerHTML = P.CARS.map((c) => {
+  const kind=$('#vehicleFilter .active').dataset.kind
+  $('#carGrid').innerHTML = P.CARS.filter(c=>kind==='all'||(c.kind||'car')===kind).map((c) => {
     const owned = s.cars.includes(c.id)
     const equipped = s.car === c.id
     const stat = (label, v, max) => `<div class="barline">${label}<i><b style="width:${Math.round(v / max * 100)}%"></b></i></div>`
@@ -212,7 +241,7 @@ function renderPassport() {
     const open = P.exploredMetres(r.id) > 0
     return `<div class="stamp ${open ? '' : 'locked'}">
       <div class="medal" style="background:linear-gradient(135deg,${r.colors.hill},${r.colors.rock})">${open ? (stars ? '★'.repeat(Math.min(3, stars)) : r.id.slice(0, 2).toUpperCase()) : '?'}</div>
-      <b>${r.name}</b><small>${(P.exploredMetres(r.id) / 1000).toFixed(1)} km · ${rs.stamps?.length || 0} stops</small>
+      <b>${r.name}</b><small>${r.city?`${rs.seen?.length||0} blocks`:`${(P.exploredMetres(r.id) / 1000).toFixed(1)} km · ${rs.stamps?.length || 0} stops`}</small>
     </div>`
   }).join('')
   $('#photoGrid').innerHTML = s.photos.length
@@ -255,7 +284,7 @@ function checkFriend() {
 function syncSettings() {
   const s = P.get().settings
   for(const select of document.querySelectorAll('#fineTune select'))select.value=s[select.name]||'preset'
-  for (const [id, key] of [['setGraphics', 'graphics'], ['setWeather', 'weather'], ['setMusic', 'music'], ['setSteering', 'steering']]) {
+  for (const [id, key] of [['setGraphics', 'graphics'], ['setWeather', 'weather'], ['setTraffic', 'traffic'], ['setMusic', 'music'], ['setSteering', 'steering']]) {
     const el = $('#' + id); if (el) el.value = s[key]
   }
   $('#setVolume').value = s.volume
@@ -290,13 +319,14 @@ function bindSettings() {
     for(const [key,label] of Object.entries({overcast:'Overcast',mist:'Mountain mist',golden:'Golden hour',sunset:'Sunset',night:'Night'}))
       $('#'+id).add(new Option(label,key))
   }
-  const map = [['setGraphics', 'graphics'], ['setWeather', 'weather'], ['setMusic', 'music'], ['setSteering', 'steering']]
+  const map = [['setGraphics', 'graphics'], ['setWeather', 'weather'], ['setTraffic', 'traffic'], ['setMusic', 'music'], ['setSteering', 'steering']]
   map.forEach(([id, key]) => $('#' + id).addEventListener('change', (e) => {
     P.setSetting(key, e.target.value)
     const s = P.get().settings
     if (key === 'music') audio.setStation(s.music)
     if (key === 'weather' && world) world.setWeather(s.weather === 'route' ? session.route.weather : s.weather)
     if (key === 'graphics' && world) world.setQuality(s.graphics)
+    if (key === 'traffic' && world?.setTraffic) world.setTraffic(s.traffic)
     syncSettings(); toast(`${key} saved`)
   }))
   $('#setVolume').addEventListener('input', (e) => { P.setSetting('volume', +e.target.value); audio.setVolume(+e.target.value) })
@@ -309,17 +339,35 @@ function bindSettings() {
 }
 
 // ── driving session ───────────────────────────────────────────────────────
-function startDrive(opts) {
+async function startDrive(opts) {
   stopDrive(false)
   const s = P.get().settings
   session = { mode: opts.mode, km: opts.km, route: opts.route, day: opts.day || today() }
+  const localSession = session
   showScreen('drive')
   const canvas = $('#view')
-  world = createWorld(opts.route, canvas, s.graphics,{...s,model:P.get().car})
-  $('#loadingOverlay').hidden = true
+  const vehicle=P.CARS.find(c=>c.id===P.get().car)||P.CARS[0]
+  $('#loadingOverlay').textContent = `Loading ${districtName(opts.route)}…`
+  $('#loadingOverlay').hidden = false
+  $('#cityTools').hidden=!opts.route.city
+  try{
+    let mapData
+    if(opts.route.city){
+      const response=await fetch('public/assets/delhi.json')
+      if(!response.ok)throw Error('Delhi map unavailable')
+      mapData=await response.json()
+      if(session!==localSession)return
+    }
+    world=createWorld(opts.route,canvas,s.graphics,{...s,model:vehicle.id,kind:vehicle.kind,mapData})
+  }catch(err){
+    console.error(err)
+    if(session===localSession){stopDrive();toast('Could not load this map. Please try again.')}
+    return
+  }
+  const localWorld = world
   const paint = P.PAINTS.find((p) => p.id === P.get().paint) || P.PAINTS[0]
   world.setCarColor(paint.color)
-  buildTach()
+  buildTach(audio.rpmLimit(vehicle))
   const wx = s.weather === 'route' ? (opts.route.weather === 'changing' ? 'changing' : opts.route.weather) : s.weather
   world.setWeather(wx)
   weatherStage = 0
@@ -333,12 +381,22 @@ function startDrive(opts) {
     mode: opts.mode, km: opts.km, day: session.day, startD: opts.startD || 0, ghost,
     onEvent, onUpdate,
   })
+  try {
+    await localWorld.warmup(drive.state)
+  } catch (error) {
+    console.error('Drive preparation failed', error)
+    if (world === localWorld) stopDrive()
+    return
+  }
+  if (world !== localWorld || session !== localSession) return
+  $('#loadingOverlay').hidden = true
   drive.attach()
   drive.start()
-  requestAnimationFrame(() => world.resize())
+  if(opts.route.city)toast('Free roam · Hold brake at rest to reverse')
 }
 
 function stopDrive(goHome = true) {
+  playlist.stop()
   if (drive) { drive.stop(); drive = null }
   if (world) { world.dispose(); world = null }
   session = null
@@ -347,13 +405,12 @@ function stopDrive(goHome = true) {
 
 
 const startAngle = -130, sweep = 260
-function buildTach() {
+function buildTach(limit) {
   const ticks = $('#tachTicks')
   const nums = $('#tachNums')
-  if (!ticks || !nums || ticks.dataset.built) return
-  ticks.dataset.built = '1'
-  const limit = 8000
-  const count = Math.ceil(limit/1000), tcount = 10*count
+  if (!ticks || !nums || ticks.dataset.built===String(limit)) return
+  ticks.dataset.built = String(limit)
+  const tcount=limit/100
   const stop = startAngle + sweep
   const warning = limit*0.89/100
   const wAngle = startAngle + warning*sweep/tcount
@@ -374,14 +431,13 @@ function buildTach() {
   nums.innerHTML = labels
 }
 
-function updateTach(speedKmh, rpmGuess){
-  const limit=8000
-  const rpm = Math.max(0, Math.min(limit, rpmGuess ?? (speedKmh*42)))
+function updateTach(st,limit){
+  const rpm=st.rpm||0
   const angle = startAngle + (rpm/limit)*sweep
   const needle = $('#tachNeedle')
   if (needle) needle.setAttribute('transform', `rotate(${angle} 132 132)`)
   const gear = $('#gearBox')
-  if (gear) gear.textContent = String(speedKmh < 2 ? 1 : Math.min(6, 1 + Math.floor(speedKmh/35)))
+  if (gear) gear.textContent = st.reverse?'R':String(st.gear||1)
 }
 function onEvent(name, data) {
   if (name === 'coin') toast(`+${data.amount} coins · new road discovered`)
@@ -393,6 +449,15 @@ function onEvent(name, data) {
     }
   }
   if (name === 'autoGas') { $('#autoGasPill').setAttribute('aria-pressed', String(data.on)); toast(data.on ? 'Auto Gas on' : 'Auto Gas off') }
+  if (name === 'hit') {
+    const sev = data?.severity || .6
+    toast(sev > .85 ? 'Heavy impact · regaining control' : data?.lateralHit ? 'Sideswipe · traffic contact' : 'Traffic collision')
+    const el = $('#impactFlash')
+    if (el && P.get().settings.reduceMotion !== true) {
+      el.classList.add('show')
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('show')))
+    }
+  }
   if (name === 'finish') {
     Drive.clearResume(session.route.id)
     showResult(data)
@@ -402,8 +467,7 @@ function onEvent(name, data) {
 function onUpdate(st, d) {
   if (!world) return
   $('#tachSpeed').textContent = d.speedKmh
-  const gear = Math.min(6, 1 + Math.floor(d.speedKmh / 35))
-  updateTach(d.speedKmh, Math.max(900, 7400 * d.speedKmh / (gear * 35)))
+  updateTach(st,audio.rpmLimit(d.car))
   const firstLeg = session.route.id === 'italy' && d.goal >= 3700 && st.d < 3700
   $('#hudWaypointName').textContent = firstLeg ? 'Val di Rocca' : session.route.name
   const remaining = Math.max(0,(firstLeg ? 3700 : d.goal)-st.d)
@@ -411,6 +475,12 @@ function onUpdate(st, d) {
   const bar = $('#hudBar'); if (bar) bar.style.width = `${(d.progress * 100).toFixed(1)}%`
   const pbar = $('#hudPostcardBar'); if (pbar) pbar.style.width = `${(d.progress * 100).toFixed(1)}%`
   $('#hudPostcardText').textContent = `Postcard · ${(st.d / 1000).toFixed(1)} / ${session.km} km  ◉ ${P.get().coins}`
+  if(st.city){
+    $('#hudWaypointName').textContent=st.city.edge?'Map edge · reverse':st.city.street||'Deshbandhu Gupta Road'
+    $('#hudDistance').textContent=''
+    $('#driveModeLabel').textContent=st.reverse?'REVERSE':'CITY'
+    $('#hudPostcardText').textContent=`Delhi · ${(st.d/1000).toFixed(1)} km  ◉ ${P.get().coins}`
+  }
   if (st.ghost?.active) {
     const delta = st.d - st.ghost.d
     $('#ghostReadout').hidden = false
@@ -429,11 +499,12 @@ function onUpdate(st, d) {
   if (st.offroad && !onUpdate._off) { toast('Off the road — ease back gently'); onUpdate._off = true }
   if (!st.offroad) onUpdate._off = false
   // minimap + steering visual
-  if (onUpdate.mapState !== st || Math.abs(st.d-onUpdate.mapD)>.4 || Math.abs(st.headingError-onUpdate.mapHeading)>.005) {
+  const heading=st.city?.h??st.headingError
+  if (onUpdate.mapState !== st || Math.abs(st.d-onUpdate.mapD)>.4 || Math.abs(heading-onUpdate.mapHeading)>.005) {
     drawMinimap(st, d)
     onUpdate.mapState=st
     onUpdate.mapD=st.d
-    onUpdate.mapHeading=st.headingError
+    onUpdate.mapHeading=heading
   }
   const wheel = $('#steeringWheel')
   wheel.style.transform = `rotate(${-st.steer * 95}deg)`
@@ -452,6 +523,10 @@ function drawMinimap(st, d) {
   // background / terrain
   g.fillStyle = '#394643'
   g.fillRect(0,0,w,h)
+  if(st.city){
+    world.cityMap.draw(g,st.city,cx,cy)
+    $('.minimap-n').style.transform=`translate(-50%,-50%) rotate(${st.city.h}rad) translateY(calc(var(--map) * -.43)) rotate(${-st.city.h}rad)`
+  }else{
   // water wedge like Strada map
   g.fillStyle = 'rgba(54,132,146,0.92)'
   g.beginPath()
@@ -476,6 +551,7 @@ function drawMinimap(st, d) {
   g.strokeStyle = '#243842'; g.lineWidth = 11; g.stroke()
   g.strokeStyle = '#ffcc57'; g.lineWidth = 5; g.stroke()
   $('.minimap-n').style.transform = `translate(-50%,-50%) rotate(${heading}rad) translateY(calc(var(--map) * -.43)) rotate(${-heading}rad)`
+  }
   // player arrow
   g.fillStyle = '#f7f7f5'
   g.beginPath(); g.moveTo(cx, cy-8); g.lineTo(cx+7, cy+7); g.lineTo(cx, cy+4); g.lineTo(cx-7, cy+7); g.closePath(); g.fill()
@@ -514,7 +590,7 @@ function takePostcard(open = true) {
     const caption = CAPTIONS[Math.floor(Math.random() * CAPTIONS.length)]
     g.fillStyle = '#ffc46b'; g.font = '800 22px system-ui'; g.fillText(`${session.route.name.toUpperCase()} · ${session.route.country}`, 36, 500)
     g.fillStyle = '#fff'; g.font = '900 44px system-ui'; g.fillText(caption, 34, 552)
-    g.font = '700 18px system-ui'; g.fillText(`veloce scenica  #${session.route.id}  ${st ? (st.d / 1000).toFixed(1) + ' km' : ''}`, 36, 586)
+    g.font = '700 18px system-ui'; g.fillText(`${document.title}  #${session.route.id}  ${st ? (st.d / 1000).toFixed(1) + ' km' : ''}`, 36, 586)
     $('#postcardCaption').textContent = `${caption} · share from your passport later.`
     try { P.addPhoto(c.toDataURL('image/jpeg', 0.82)) } catch {}
     if (open) {
@@ -542,9 +618,26 @@ function bindInput() {
     if (dKm) { dailyKm = +dKm.dataset.km; $$('#dailyLength button').forEach((b) => b.classList.toggle('active', b === dKm)); renderDaily() }
   })
 
-  $('#prevRoute').onclick = () => selectRoute(selectedIndex - 1)
-  $('#nextRoute').onclick = () => selectRoute(selectedIndex + 1)
-  $('#btnFree').onclick = () => { audio.unlock(); startDrive({ mode: 'free', km: ROUTE_KM, route: ALL_ROUTES[selectedIndex], startD: Drive.resumeDistance(ALL_ROUTES[selectedIndex].id) }) }
+  function moveRoute(delta){
+    let i=selectedIndex
+    do {i=(i+delta+ALL_ROUTES.length)%ALL_ROUTES.length}while(!routeAvailable(ALL_ROUTES[i]))
+    selectRoute(i)
+  }
+  $('#prevRoute').onclick = () => moveRoute(-1)
+  $('#nextRoute').onclick = () => moveRoute(1)
+  $('#vehicleFilter').onclick = e=>{
+    if(!e.target.dataset.kind)return
+    for(const btn of $$('#vehicleFilter button')){
+      btn.classList.toggle('active',btn===e.target)
+      btn.setAttribute('aria-pressed',String(btn===e.target))
+    }
+    renderGarage()
+  }
+  $('#btnFree').onclick = () => {
+    audio.unlock()
+    const route=ALL_ROUTES[selectedIndex]
+    startDrive({mode:'free',km:ROUTE_KM,route,startD:route.city?0:Drive.resumeDistance(route.id)})
+  }
   $('#btnTrial').onclick = () => { audio.unlock(); Drive.clearResume(ALL_ROUTES[selectedIndex].id); startDrive({ mode: 'trial', km: trialKm, route: ALL_ROUTES[selectedIndex], startD: 0 }) }
   $('#btnDaily').onclick = () => showScreen('daily')
   $('#btnStartDaily').onclick = startDaily
@@ -572,7 +665,7 @@ function bindInput() {
 
   $('#exportSave').onclick = () => {
     const blob = new Blob([P.exportSave()], { type: 'application/json' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'veloce-save.json'; a.click()
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'prajwals-timepass-world-save.json'; a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
   $('#importSave').onclick = () => {
@@ -587,16 +680,15 @@ function bindInput() {
   }
 
   // Drive HUD
+  $('#resetCity').onclick=()=>{
+    if(!drive?.state.city)return
+    Object.assign(drive.state,{city:world.cityMap.spawn(),speed:0,steer:0,reverse:false,offroad:false})
+    world.setCameraMode(0)
+    onUpdate.mapState=null
+  }
   $('#hudPhoto').onclick = () => takePostcard(true)
   $('#hudRoutes').onclick = () => { drive?.saveProgress(); stopDrive(true) }
-  $('#hudFM').onclick = () => {
-    const stations = ['afterglow','highline','off']
-    const next = stations[(stations.indexOf(P.get().settings.music)+1)%stations.length]
-    P.setSetting('music',next)
-    audio.setStation(next)
-    syncSettings()
-    toast(`FM · ${next}`)
-  }
+  $('#hudPlaylist').onclick=()=>playlist.open(drive)
   $('#autoGasPill').onclick = () => drive?.toggleAutoGas()
   $('#hudPause').onclick = () => { if (drive && !drive.finished) { drive.pause(); $('#pauseOverlay').hidden = false } }
   $('#btnHorn').onclick = () => audio.blip('horn')
@@ -633,15 +725,16 @@ function bindInput() {
     if (resume) drive?.resume()
   }
   $('#btnDownload').onclick = () => {
-    const a = document.createElement('a'); a.href = $('#postcardCanvas').toDataURL('image/jpeg', 0.92); a.download = 'veloce-postcard.jpg'; a.click()
+    const a = document.createElement('a'); a.href = $('#postcardCanvas').toDataURL('image/jpeg', 0.92); a.download = 'prajwals-timepass-world-postcard.jpg'; a.click()
   }
   $('#btnSharePhoto').onclick = async () => {
-    const text = `Postcard from ${session.route.name} · ${session.route.country} — veloce scenica #${session.route.id}`
+    const text = `Postcard from ${session.route.name} · ${session.route.country} — ${document.title} #${session.route.id}`
     try { await navigator.clipboard.writeText(text); toast('Caption copied') } catch { toast(text) }
   }
 
   // Keyboard shortcuts while driving
   window.addEventListener('keydown', (e) => {
+    if($('#playlist').open)return
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return
     if (!drive || !$('#drive').classList.contains('active')) return
     const k = e.key.toLowerCase()
@@ -686,6 +779,7 @@ function bindInput() {
 }
 
 // ── boot ──────────────────────────────────────────────────────────────────
+const playlist=bindPlaylist()
 bindSettings()
 bindInput()
 audio.initFromSettings()

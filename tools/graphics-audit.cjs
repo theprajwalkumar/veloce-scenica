@@ -4,7 +4,7 @@ const folder='artifacts/graphics-audit'
 fs.mkdirSync(folder,{recursive:true})
 const label=process.argv[2]||'after'
 const quality=process.env.QUALITY||'cinematic'
-const origin=process.env.URL||'http://localhost:8124'
+const origin=process.env.URL||'http://localhost:8123'
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--disable-frame-rate-limit','--disable-gpu-vsync']})
   try{
@@ -21,7 +21,7 @@ const origin=process.env.URL||'http://localhost:8124'
       localStorage.setItem('veloce:resume:india',String(d))
       const g=document.querySelector('#setGraphics')
       g.value=quality;g.dispatchEvent(new Event('change'))
-      document.querySelector('.route-chip[data-i="1"]').click()
+      document.querySelector('.route-chip[data-route="india"]').click()
     },{quality,d:Number(process.env.D||0)})
     await page.click('#btnFree')
     await page.waitForFunction(()=>window.ride&&ride.world.car)
@@ -56,7 +56,7 @@ const origin=process.env.URL||'http://localhost:8124'
         const start=await frame()
         let end=start,n=0
         while(end-start<6000){end=await frame();n++}
-        return {fps:1000*n/(end-start),ms:(end-start)/n,d:ride.state.d,...w.diagnostics?.()}
+        return {...w.diagnostics?.(),fps:1000*n/(end-start),ms:(end-start)/n,d:ride.state.d}
       })
     }
     console.log(info,errors)

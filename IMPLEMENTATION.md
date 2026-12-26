@@ -31,14 +31,23 @@
   changing weather and graphics override. Simulated pause and crossing signals
   on 19 routes. Verified queue and restart on a straight test road. Rendered
   all five garage choices. See README for benchmark conditions.
+- [x] 12. Nilgiri benchmark, cinematic collision and vehicle realism.
+  Fixed the fatal `camShake` reference in `world.hit()` that froze
+  the drive on first collision; added minimum-translation separation, mutual
+  recoil/swerve, sparks/smoke, slow-motion, impact shake/FOV/flash, crash audio;
+  rebuilt `sport.js` with five distinct model silhouettes, clearcoat/flake paint,
+  tinted glass, carbon aero, LED lamps, detailed wheels/brakes, and throttled
+  192px local cube reflections. Kept user-controlled traffic density. See
+  `GRAPHICS_AUDIT.md` for matched captures and measured performance.
 
 ## Open acceptance criteria
 
-- [ ] Sustain 60 FPS through the wooded pass; confirm on other GPU classes.
-- [ ] Distinct full-body vehicle models, improved cabin, tyre contact and grime,
-  functional reverse lights with reverse driving.
-- [ ] Collision meshes and physical interactions, more robust camera obstruction
-  handling, recorded roadside replay (currently a live trackside camera).
+- [ ] Sustain 60 FPS through the wooded pass at forced Cinematic quality;
+  confirm on other GPU classes.
+- [ ] Photogrammetry-tier car fidelity, cabin detail and road grime; functional
+  reverse lights with reverse driving.
+- [ ] Full rigid-body collision meshes/impulse coupling, more robust camera
+  obstruction handling, recorded roadside replay (currently a live trackside camera).
 - [ ] More varied urban blocks, fully enclosed mountain tunnels, banked roads,
   stronger terrain textures, moving vegetation and convincing volumetric light.
 - [ ] Validate all route kilometres, mobile performance and long sessions.

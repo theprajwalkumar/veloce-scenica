@@ -1,5 +1,5 @@
 import { sampleAt } from './routes.js'
-import { CARS, get, claimDistance, recordFinish, recordStage, recordDaily, recordStamp, checkUnlocks, setSetting } from './progress.js'
+import { CARS, get, claimDistance, claimCityBlock, recordFinish, recordStage, recordDaily, recordStamp, checkUnlocks, setSetting } from './progress.js'
 import * as audio from './audio.js'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -23,6 +23,11 @@ export class Drive {
       d: opts.startD || 0, lateral: 0, headingError: 0, speed: 0,
       steer: 0, throttle: false, braking: false, offroad: false,
       elapsed: 0, movingSeconds: 0, ghost: null,
+    }
+    if(world.cityMap){
+      let saved
+      try{if(opts.startD)saved=JSON.parse(localStorage.getItem('veloce:delhi:pose'))}catch{}
+      this.state.city=world.cityMap.spawn(saved)
     }
     this.started = false
     this.paused = false
@@ -54,6 +59,7 @@ export class Drive {
   }
 
   _keys(e) {
+    if(document.querySelector('dialog[open]'))return
     const k = e.key.toLowerCase()
     const map = { w: 'accel', arrowup: 'accel', s: 'brake', arrowdown: 'brake', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' }
     if (map[k]) { this.input[map[k]] = true; e.preventDefault() }
@@ -91,13 +97,13 @@ export class Drive {
     if (this.started) return
     this.started = true
     audio.unlock()
-    audio.startEngine()
+    audio.startEngine(this.car)
     audio.setStation(get().settings.music)
     this.lastTime = performance.now()
     this.raf = requestAnimationFrame(this._frame)
   }
 
-  pause() { this.paused = true }
+  pause() { this.paused = true; audio.pauseEngine() }
   resume() { if (this.started) { this.paused = false; this.lastTime = performance.now() } }
 
   stop() {
@@ -109,6 +115,7 @@ export class Drive {
   }
 
   saveProgress() {
+    if(this.state.city)try{localStorage.setItem('veloce:delhi:pose',JSON.stringify(this.state.city))}catch{}
     try { localStorage.setItem(`veloce:resume:${this.route.id}`, String(Math.floor(this.state.d))) } catch {}
   }
 
@@ -122,12 +129,45 @@ export class Drive {
 
   _frame = (now) => {
     if (!this.started) return
-    const dt = clamp((now - this.lastTime) / 1000, 0, 0.05)
-    this.lastTime = now
-    if (!this.paused && !this.finished) this.step(dt)
-    this.world.update(this.state, this.paused ? 0 : dt)
-    this.onUpdate(this.state, this)
-    this.raf = requestAnimationFrame(this._frame)
+    try {
+      const dt = clamp((now - this.lastTime) / 1000, 0, 0.05)
+      this.lastTime = now
+      // A short, decaying slow-motion beat makes the impact readable.
+      const slow = this.state.slowMo > 0 ? 1 - .35 * Math.min(1, this.state.slowMo / .18) : 1
+      if (!this.paused) this.state.slowMo = Math.max(0, (this.state.slowMo || 0) - dt)
+      const simDt = dt * slow
+      if (!this.paused && !this.finished) this.step(simDt)
+      this.world.update(this.state, this.paused ? 0 : dt)
+      const hit = this.world.trafficImpact
+      if (hit && !this.paused && !this.finished) this._collide(hit)
+      this.onUpdate(this.state, this)
+    } finally {
+      // Never let a presentation error freeze the drive loop.
+      if (this.started) this.raf = requestAnimationFrame(this._frame)
+    }
+  }
+
+  _collide(hit) {
+    const st = this.state
+    // Penetration-safe separation: traffic.js already moved the other car out
+    // of the overlap; apply the player's matching displacement in the same frame.
+    const severity = clamp(hit.severity ?? 0.7, 0.2, 1.3)
+    st.speed = clamp(Math.min(st.speed, hit.speed ?? st.speed * .4), 0, this.car.top)
+    if(!st.city)st.d = clamp(st.d + (hit.dNudge || 0), 0, this.goal + 2)
+    st.lateral = clamp(st.lateral + (hit.push || 0), -46, 46)
+    if(st.city)st.city.h+=hit.yaw||0
+    else st.headingError = clamp(st.headingError + (hit.yaw || 0), -1.05, 1.05)
+    st.throttle = false
+    st.braking = true
+    st.collisionCooldown = Math.max(st.collisionCooldown || 0, .65)
+    st.slowMo = this.settings.reduceMotion ? 0 : .18
+    if (this.world.hit) this.world.hit(severity, hit)
+    if (this.world.car) {
+      this.world.car.userData.tail.color.setRGB(8, .7, .2)
+      this.world.car.position.y += 0.06
+    }
+    audio.blip('hit')
+    this.onEvent?.('hit', { severity, speed: st.speed, lateralHit: hit.lateralHit })
   }
 
   step(dt) {
@@ -148,11 +188,12 @@ export class Drive {
         const q = sampleAt(this.world.centerline, Math.min(this.goal, st.d + ahead))
         peak = Math.max(peak, Math.abs(q.k))
       }
-      const safe = clamp(Math.sqrt(grip / (peak + 0.0006)) * 0.86, 10, this.car.top)
+      const safe = st.city?14:clamp(Math.sqrt(grip / (peak + 0.0006)) * 0.86, 10, this.car.top)
       if (st.speed < safe - 1) { targetThrottle = true; targetBrake = false }
       else if (st.speed > safe + 2) { targetBrake = true; targetThrottle = false }
       else { targetThrottle = true; targetBrake = false }
-      if(this.world.trafficGap < 5+st.speed*.55+st.speed**2/(2*this.car.brake)){
+      const gap = this.world.trafficGap
+      if(this.world.trafficResolving || (Number.isFinite(gap) && gap < 5+st.speed*.55+st.speed**2/(2*this.car.brake))){
         targetThrottle=false
         targetBrake=true
       }
@@ -164,13 +205,40 @@ export class Drive {
     let steerTarget = (this.input.left ? 1 : 0) - (this.input.right ? 1 : 0)
     if (Math.abs(this.input.touchSteer) > Math.abs(steerTarget)) steerTarget = -this.input.touchSteer
     if (assist && !steerTarget) steerTarget = clamp(-st.lateral * 0.055 - st.headingError * 1.7, -0.38, 0.38)
+    st.collisionCooldown = Math.max(0, (st.collisionCooldown || 0) - dt)
+    if (st.collisionCooldown > 0) {
+      // Cooldown suppresses repeat impacts, not the driver's inputs.
+      if (!steerTarget || assist) st.headingError *= Math.exp(-3.2 * dt)
+    }
     st.steer += (steerTarget - st.steer) * Math.min(1, dt * 9)
     st.throttle = targetThrottle
     st.braking = targetBrake
 
+    if(st.city){
+      const brake=this.input.brake||this.input.touchBrake
+      st.reverseHold=brake&&st.speed<.1?(st.reverseHold||0)+dt:0
+      if(st.reverseHold>.32)st.reverse=true
+      if(st.reverse){
+        st.speed=clamp(st.speed+(brake?4:-this.car.brake)*dt,0,5)
+        if(!st.speed&&!brake)st.reverse=false
+      }else{
+        const accel=targetThrottle?this.car.accel*(1-st.speed/this.car.top):0
+        st.speed=clamp(st.speed+(accel-(targetBrake?this.car.brake:0)-.42-.0023*st.speed**2)*dt,0,this.car.top)
+      }
+      this.world.cityMap.move(st,dt,this.car,assist)
+      st.elapsed+=dt
+      audio.updateEngine(st,this.car,dt)
+      if(st.d>=100){
+        const earned=claimCityBlock(this.route.id,st.city)
+        if(earned)this.onEvent('coin',{amount:earned,total:get().coins})
+      }
+      return
+    }
+
     // Road turns beneath a straight car; steering rotates it back.
     st.headingError -= s.k * st.speed * dt
-    st.headingError += st.steer * (2.05 - Math.min(1.05, st.speed * 0.011)) * dt
+    const turning=this.car.kind==='truck'?.73:this.car.kind==='bike'?1.12:1
+    st.headingError += st.steer * turning * (2.05 - Math.min(1.05, st.speed * 0.011)) * dt
     st.headingError *= Math.exp(-(assist ? 1.45 : 0.22) * dt)
     st.lateral += st.speed * Math.sin(st.headingError) * dt
     st.lateral = clamp(st.lateral, -46, 46)
@@ -199,7 +267,7 @@ export class Drive {
     st.elapsed += dt
     if (st.speed > 2) st.movingSeconds += dt
 
-    audio.updateEngine(st.speed, st.throttle, st.braking)
+    audio.updateEngine(st,this.car,dt)
 
     // Coins for newly discovered 100 m stretches.
     const chunk = Math.floor(st.d / 100)

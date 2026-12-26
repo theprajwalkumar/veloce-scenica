@@ -1,5 +1,23 @@
 # Attribution
 
+## Delhi, people and audio
+
+- [Delhi data](public/assets/delhi.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+  The adapted database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  `tools/delhi.py` projects and clips [this extract](https://api.openstreetmap.org/api/0.6/map?bbox=77.202,28.640,77.214,28.652),
+  estimates widths, triangulates roads and adds fictional building infill (level −1).
+  Shop signs, façades, props, heights and traffic are artistic approximations.
+  The supplied Hyperhoods coordinates identify the area; no Hyperhoods tiles are bundled.
+- `public/assets/people.mesh.gz`: simplified, clothed meshes, walking cycle and
+  riding pose baked by `tools/people.py` from MakeHuman Community
+  [base.obj](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj)
+  and [default_weights.mhw](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/rigs/default_weights.mhw),
+  both [CC0](https://static.makehumancommunity.org/about/license.html). Trucks, bikes and helmets are procedural.
+- Playlist playback uses the user's local Truck Driver MP3 folders and optional
+  browser-selected files. Engine and horn effects
+  are synthesized locally with Web Audio.
+- RoundedBoxGeometry is a Three.js r160 MIT example with a local import.
+
 ## Third-party code
 
 - Three.js r160 KTX2Loader, WorkerPool and accompanying ktx-parse and zstddec modules, distributed with the Three.js examples. Basis Universal transcoder by Binomial LLC, Apache 2.0 (`vendor/addons/libs/basis/LICENSE`). `tar.ktx2` and `pavers.ktx2` are mipmapped Basis encodings of the original procedural JPEGs. Vehicles and terrain are generated at runtime, not glTF imports.
@@ -25,6 +43,22 @@
 ## Derived textures
 
 The current road uses original procedurally generated `tar`, `tar-n`, `wet`, `plaster`, `pavers` and `pavers-n` JPEGs (seeded multiscale noise, staggered stone courses and height gradients). No external material packs required.
+
+Poly Haven CC0 surface and environment textures loaded by the Nilgiri benchmark and other routes:
+
+| Local path | Poly Haven asset | Licence |
+| --- | --- | --- |
+| `public/assets/hdri/kloppenheim_06_1k.hdr` | `kloppenheim_06` | CC0 |
+| `public/assets/textures/asphalt_02_diff_2k.jpg`, `asphalt_02_nor_gl_1k.jpg` | `asphalt_02` | CC0 |
+| `public/assets/textures/rock_face_03_diff_1k.jpg` | `rock_face_03` | CC0 |
+| `public/assets/textures/aerial_grass_rock_diff_1k.jpg` | `aerial_grass_rock` | CC0 |
+| `public/assets/textures/forest_ground_04_diff_1k.jpg` | `forest_ground_04` | CC0 |
+| `public/assets/textures/painted_plaster_wall_diff_1k.jpg` | `painted_plaster_wall` | CC0 |
+
+Vehicle paint flake, carbon weave, tyre tread, drilled brake rotor, honeycomb
+grille, glass droplets and contact-shadow maps are generated procedurally at
+runtime in `src/sport.js`; impact spark/smoke shaders are authored in
+`src/world.js`.
 
 These legacy textures are no longer loaded by the scene. They were produced from MIT-licensed
 StradaGame surface art in `public/surface/` and are redistributed under the same

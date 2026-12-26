@@ -10,6 +10,10 @@ import { buildCenterline, sampleAt, rightOf, STEP, ROUTE_KM, mulberry32, hashRou
 import { createTown } from './town.js'
 import { sportCar, streetCar, lettering, bodyReflections } from './sport.js'
 import { createTraffic } from './traffic.js'
+import { utilityVehicle } from './vehicles.js'
+import { walkers } from './walkers.js'
+import {streetNetwork,cityTraffic} from './delhi.js'
+import {delhiScene} from './delhi-scene.js'
 import { forceCinema,monitor } from './graphics-debug.js'
 import { sections,elevation,plantation } from './estate.js'
 import { loadTour } from './tour.js'
@@ -51,7 +55,7 @@ const hours={golden:'m',sunset:'s',night:'n'}
 // the higher tiers keep the image restrained rather than "glowy".
 const RENDER_PROFILES = {
   lite: { pixelCap: 1, composer: false, shadows: false, shadowMap: 0, ssao: false, bloom: false, smaa: false, film: false, env: 0.45, shake: 0 },
-  auto: { pixelCap: 1.6, composer: true, shadows: true, shadowMap: 1024, ssao: false, bloom: true, smaa: true, film: true, env: 0.72, shake: 0.45 },
+  auto: { pixelCap: 1.25, composer: true, shadows: true, shadowMap: 1024, ssao: false, bloom: true, smaa: true, film: true, env: 0.72, shake: 0.45 },
   smooth: { pixelCap: 1.25, composer: true, shadows: true, shadowMap: 1024, ssao: true, ssaoKernel: 8, bloom: true, smaa: true, film: true, env: 0.78, shake: 0.55 },
   hd: { pixelCap: 1.5, composer: true, shadows: true, shadowMap: 2048, ssao: true, ssaoKernel: 16, dof:true, bloom: true, smaa: true, film: true, env: 0.85, shake: 0.7 },
 }
@@ -76,7 +80,7 @@ function graphics(name,settings){
   p.csm=p.dof&&p.shadows
   p.shadowSize=premium?2048:1536
   p.mirror=enabled('reflections',p.composer)
-  p.interval=premium?1:2
+  p.interval=premium?1:name==='auto'?3:2
   p.ssao=enabled('ao',p.ssao)
   p.smaa=enabled('aa',p.smaa)
   p.bloom=p.film=enabled('post',p.film)
@@ -95,24 +99,34 @@ const AtmosphereShader = {
     time: { value: 0 },
     grain: { value: 0.005 },
     vignette: { value: 0.2 },
+    impact: { value: 0 },
   },
   vertexShader: `varying vec2 vUv;
     void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float grain; uniform float vignette;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float grain; uniform float vignette; uniform float impact;
     uniform sampler2D depthMap; uniform float focusBlur;
     varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + time * 11.0) * 43758.5453); }
     void main(){
+      vec2 d = vUv - 0.5;
+      float edge = dot(d, d);
       vec4 c = texture2D(tDiffuse, vUv);
+      if(impact > 0.001){
+        // Brief chromatic shock and a warm contact flash around the frame edges.
+        vec2 shift = normalize(d + 1e-5) * impact * edge * .012;
+        c.r = texture2D(tDiffuse, vUv + shift).r;
+        c.b = texture2D(tDiffuse, vUv - shift).b;
+        c.rgb += vec3(1.0, .43, .14) * impact * (0.11 + .5 * smoothstep(.06, .55, edge));
+        c.rgb *= 1.0 - impact * .12 * edge;
+      }
       if(focusBlur>0.){
         float farField=smoothstep(.997,.9995,texture2D(depthMap,vUv).r);
         vec2 r=farField*focusBlur*vec2(.00052,.00093);
         c=(c*2.+texture2D(tDiffuse,vUv+r)+texture2D(tDiffuse,vUv-r)
           +texture2D(tDiffuse,vUv+vec2(r.x,-r.y))+texture2D(tDiffuse,vUv+vec2(-r.x,r.y)))/6.;
       }
-      vec2 d = vUv - 0.5;
-      c.rgb *= 1.0 - vignette * dot(d, d) * 1.7;
-      c.rgb += (hash(vUv * vec2(1920.0, 1080.0)) - 0.5) * grain;
+      c.rgb *= 1.0 - (vignette + impact * .26) * edge * 1.7;
+      c.rgb += (hash(vUv * vec2(1920.0, 1080.0)) - 0.5) * (grain + impact * .022);
       gl_FragColor = c;
     }`,
 }
@@ -257,7 +271,8 @@ function makeCar(color, ghost = false) {
 }
 
 export function createWorld(route, canvas, quality = 'auto', settings={}) {
-  if(forceCinema){quality='cinematic';settings={model:settings.model}}
+  if(forceCinema){quality='cinematic';settings={model:settings.model,kind:settings.kind,mapData:settings.mapData}}
+  const cityMap=route.city?streetNetwork(settings.mapData):null
   const nilgiri=route.id==='india'
   let profile = graphics(quality,settings)
   let resolution=1,frameSeconds=0,frames=0
@@ -351,8 +366,8 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
   let disposed = false
   const hdrPath='public/assets/hdri/kloppenheim_06_1k.hdr'
   let environment='sky PMREM'
-  if(alpine||nilgiri)audit.loading(hdrPath)
-  if (alpine||nilgiri) new RGBELoader().load(hdrPath, hdr => {
+  audit.loading(hdrPath)
+  new RGBELoader().load(hdrPath, hdr => {
     if (!disposed) {
       const filter = new THREE.PMREMGenerator(renderer)
       envRT.dispose()
@@ -431,7 +446,7 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     tex.needsUpdate=true
     return tex
   }
-  const asphaltMap = nilgiri?assetTexture('asphalt_02_diff_2k.jpg'):neutralMap()
+  const asphaltMap = nilgiri||cityMap?assetTexture('asphalt_02_diff_2k.jpg'):neutralMap()
   const asphaltRoughMap = assetTexture('wet.jpg', false)
   const cobbleMap = neutralMap()
   const roadColor = nilgiri?new THREE.Color('#acb2b5'):new THREE.Color(route.colors.road).lerp(new THREE.Color('#697178'), 0.52)
@@ -483,12 +498,12 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
   roadGeo.computeVertexNormals()
   const roadMat = new THREE.MeshPhysicalMaterial({
     vertexColors: true, map: asphaltMap, roughnessMap: asphaltRoughMap,
-    normalMap: assetTexture(nilgiri?'asphalt_02_nor_gl_1k.jpg':'tar-n.jpg',false), normalScale:new THREE.Vector2(.38,.38),
+    normalMap: assetTexture(nilgiri||cityMap?'asphalt_02_nor_gl_1k.jpg':'tar-n.jpg',false), normalScale:new THREE.Vector2(.38,.38),
     roughness: 0.72, metalness: 0.02, clearcoat: 0.3, clearcoatRoughness: 0.28,
     envMapIntensity: profile.env,
   })
   const roadMesh = new THREE.Mesh(roadGeo, roadMat)
-  if(!nilgiri)surface(roadMat,'tar')
+  if(!nilgiri&&!cityMap)surface(roadMat,'tar')
   roadMesh.receiveShadow = true
   scene.add(roadMesh)
   // Project a half-resolution mirror onto the actual curved ribbon. Only the
@@ -845,22 +860,50 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
   // --- Town facades and gate ---------------------------------------------
   const town = alpine ? createTown(route, drivingLine, quality) : []
   for (const g of town) scene.add(g)
-  const city = createDistricts(route,atDistance,quality==='lite',estate,assetTexture)
+  if(cityMap){
+    // The planar reflector still uses the road mesh, but the baked junction
+    // surface replaces the one-dimensional course strips.
+    for(const obj of scene.children)if(obj.isMesh&&obj!==sky&&obj!==roadMesh)obj.visible=false
+  }
+  const city = cityMap?delhiScene(settings.mapData,cityMap,roadMesh,assetTexture):createDistricts(route,atDistance,quality==='lite',estate,assetTexture)
   scene.add(city.root)
 
   // --- Car and ghost -----------------------------------------------------
-  const car = sportCar('#61798f', lettering('VR 518 CS',true),settings.model)
-  car.name='Verona / '+(settings.model||'stock')
+  const bike=settings.kind==='bike',truck=settings.kind==='truck'
+  const car = bike||truck ? utilityVehicle(settings.model,settings.kind) : sportCar('#61798f', lettering('VR 518 CS',true),settings.model)
+  car.name=(settings.kind||'Verona')+' / '+(settings.model||'stock')
   scene.add(car)
   const headlamp=new THREE.SpotLight(0xfff3db,0,82,.48,.65,1.65)
   headlamp.position.set(0,.68,2.35)
   headlamp.target.position.set(0,0,23)
-  car.add(headlamp,headlamp.target)
+  // Reflection captures hide the body, but must keep the same light count.
+  scene.add(headlamp,headlamp.target)
   let tour
   audit.loading('tour.mesh.gz')
   const ready=loadTour(scene,car,route,atDistance,W,()=>disposed)
     .then(kit=>{tour=kit;audit.loaded('tour.mesh.gz')})
     .catch(err=>audit.error('tour.mesh.gz',err,'procedural wheels'))
+  async function warmup(state){
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+    const deadline=performance.now()+5000
+    while(!disposed && audit.report().pending.length && performance.now()<deadline)await frame()
+    // Exercise the real render targets and all six probe directions without
+    // advancing the car, traffic clock or trial timer.
+    for(let i=0;i<(profile.mirror?6:1);i++){
+      await frame()
+      if(disposed)return
+      update(state,0)
+      if(i===0){
+        impactFX.group.visible=true
+        spray.visible=true
+        try { renderFrame() } finally {
+          impactFX.group.visible=false
+          spray.visible=false
+        }
+      }
+    }
+    await frame()
+  }
   const ghost = makeCar('#7fe3ff', true)
   ghost.visible = false
   scene.add(ghost)
@@ -872,7 +915,8 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     scene.add(parked)
   }
 
-  const traffic = createTraffic(route,atDistance)
+  const walk=walkers(scene,atDistance,estate,cityMap,car,audit,()=>disposed)
+  const traffic = cityMap?cityTraffic(cityMap,settings.traffic,settings.kind):createTraffic(route,atDistance,settings.traffic||'normal',settings.kind)
   scene.add(traffic.group)
 
   // --- Weather particles -------------------------------------------------
@@ -985,8 +1029,8 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     const shadow=cascades?.lights[0].shadow||sun.shadow
     return {...audit.report(),quality,dynamic:profile.dynamic,aniso:roadMat.map.anisotropy,
       models:tour?.modelCount||0,vehicle:car.name,environment,
-      terrain:terrainMesh.name||route.theme+' ribbon',
-      lod:`wheels ${tour?.lod||'base'} · ${estate?.lod||'scatter'} · road ${roadGeo.drawRange.count/54*STEP}m`,
+      terrain:cityMap?'Paharganj street grid':terrainMesh.name||route.theme+' ribbon',
+      lod:`wheels ${tour?.lod||'base'} · ${cityMap?cityMap.segments.length+' street segments':(estate?.lod||'scatter')+' · road '+roadGeo.drawRange.count/54*STEP+'m'}`,
       shadows:renderer.shadowMap.enabled?`${cascades?.lights.length||1}×${shadow.mapSize.x} PCF soft`:'shadows off',
       reflections:profile.mirror?`cube${reflection.value>.01?' + planar':''}`:'IBL only',
       passes:profile.composer?composer.passes.filter(p=>p.enabled).map(p=>p===filmPass?(filmPass.uniforms.focusBlur.value?'Film+DOF':'Film'):p.constructor.name):['direct ACES']}
@@ -1043,11 +1087,11 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     u.sunColor.value.lerp(lightColor.set(sky.sun),blend)
     u.sunDir.value.lerp(sunDirection.set(...sky.dir).normalize(),blend).normalize()
     u.sunPower.value+=(sky.power*(1-cloud*.82)-u.sunPower.value)*blend
-    ambient.intensity+=((nilgiri?.23:.63)*(1-.89*night)-ambient.intensity)*blend
+    ambient.intensity+=((nilgiri||cityMap?.23:.63)*(1-.89*night)-ambient.intensity)*blend
     hemi.color.copy(u.bottom.value)
     hemi.intensity+=(sky.power*.82-hemi.intensity)*blend
     sun.color.copy(u.sunColor.value)
-    sun.intensity=u.sunPower.value*(nilgiri?2.85:1.55)
+    sun.intensity=u.sunPower.value*(nilgiri||cityMap?2.85:1.55)
     sun.position.copy(carPos).addScaledVector(u.sunDir.value,120)
     if(cascades){
       cascades.lightDirection.copy(u.sunDir.value).negate()
@@ -1056,10 +1100,13 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
         light.intensity=sun.intensity
       }
     }
-    for(const mat of illuminated)mat.envMapIntensity=profile.env*(1-.9*night-.24*cloud)
+    for(const mat of illuminated){
+      const strength=mat===car.userData.paint?1.14:mat===car.userData.glass?1.37:profile.env
+      mat.envMapIntensity=strength*(1-.83*night-.24*cloud)
+    }
     headlamp.intensity=night*310+rainfall.value*56
-    car.userData.glass.bumpScale=.004*damp
-    car.userData.paint.clearcoatRoughness=.12-.065*damp
+    car.userData.glass.bumpScale=.0014*damp
+    car.userData.paint.clearcoatRoughness=.06-.035*damp
   }
   scene.fog.density = fogTarget
   let cameraMode = 0
@@ -1078,6 +1125,16 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
   const cameraNames=['Chase','Close chase','Hood','Cockpit','Bumper','Orbit','Roadside','Drone','Photo','Director']
   let shot=-1,photoAngle=.72
   let snapCamera = true
+  if(truck){
+    for(const i of [0,1,5,8]){cameraModes[i].back*=1.95;cameraModes[i].up+=2.85}
+    Object.assign(cameraModes[2],{back:-3.5,up:2.85})
+    Object.assign(cameraModes[3],{back:-2.2,up:2.28})
+    cameraModes[4].back=-3.6
+  }
+  if(bike){
+    cameraModes[0].back=4
+    Object.assign(cameraModes[3],{back:-.35,up:1.47})
+  }
   const carPos = new THREE.Vector3()
   const desired = new THREE.Vector3()
   const target = new THREE.Vector3()
@@ -1105,6 +1162,7 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
 
   function setCarColor(hex) {
     car.userData.paint.color.set(hex)
+    car.userData.paint.sheenColor.set(hex).lerp(new THREE.Color(0xffffff), .45)
   }
 
   function setQuality(name) {
@@ -1135,7 +1193,8 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
       if (!o.isMesh) return
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       for (const m of mats) {
-        if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) m.envMapIntensity = profile.env
+        if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)
+          && m !== car.userData.paint && m !== car.userData.glass) m.envMapIntensity = profile.env
       }
     })
     composer.setPixelRatio(renderer.getPixelRatio())
@@ -1155,7 +1214,7 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
       frameSeconds+=dt
       if(frameSeconds>=2){
         const fps=frames/frameSeconds
-        const next=THREE.MathUtils.clamp(resolution+(fps<48?-.1:fps>57?.05:0),.65,1)
+        const next=THREE.MathUtils.clamp(resolution+(fps<52?-.14:fps>57?.04:0),.55,1)
         if(Math.abs(next-resolution)>.01){
           resolution=next
           renderer.setPixelRatio(pixelRatio())
@@ -1166,31 +1225,34 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     }
     filmTime += dt
     lastDistance = st.d
-    city.update(st.d)
+    city.update(st.city||st.d)
     estate?.update(st.d,profile.density,filmTime)
     forest?.(st.d,profile.density)
     traffic.update(st)
+    walk(st)
     // Each ribbon is ordered by spline sample, with six indices per quad.
     // A full hairpin can fold the *underside* of the next ridge over the
     // current valley. Clip ribbons in road metres, even at the starting grid.
     const first=Math.max(0,Math.floor(st.d/STEP)-18)
     const end=Math.min(count-1,Math.floor(st.d/STEP)+profile.ahead)
-    for(const [geo,cols] of strips) geo.setDrawRange(first*(cols-1)*6,(end-first)*(cols-1)*6)
+    if(!cityMap)for(const [geo,cols] of strips) geo.setDrawRange(first*(cols-1)*6,(end-first)*(cols-1)*6)
     for(const block of town) {
       const detail = block.userData.detailAt
       block.visible = (!alpine || st.d < 480) && (detail===undefined || Math.abs(st.d-detail)<(profile.composer?85:50))
     }
     particles.visible = profile.particles && rainfall.value > .02
-    const p = atDistance(st.d)
+    const p = st.city?{...st.city,y:0}:atDistance(st.d)
     const r = rightOf(p.h)
     carPos.set(p.x + r.x * st.lateral, p.y + 0.02, p.z + r.z * st.lateral)
     const heading = p.h + st.headingError
     car.position.copy(carPos)
     car.rotation.set(0, heading, 0,'YXZ')
-    car.rotation.z = -st.steer * 0.035
-    const slope=Math.atan((atDistance(st.d+2).y-atDistance(st.d-2).y)/4)
+    car.rotation.z = -st.steer * (bike?.42*Math.min(1,st.speed/12):.035)
+    const slope=cityMap?0:Math.atan((atDistance(st.d+2).y-atDistance(st.d-2).y)/4)
     const dive=st.braking ? Math.min(.018,st.speed*.002) : -Number(st.throttle)*.009
     car.rotation.x = -slope+dive
+    headlamp.position.set(0,truck?1.15:.68,truck?3.45:bike?1:2.35).applyQuaternion(car.quaternion).add(carPos)
+    headlamp.target.position.set(0,0,23).applyQuaternion(car.quaternion).add(carPos)
     car.userData.tail.emissiveIntensity = st.braking ? 8 : 2.15
     car.userData.steering.rotation.z=st.steer*1.7
     car.userData.dials[0].rotation.z=-.72+st.speed*.069
@@ -1208,10 +1270,10 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     car.userData.indicators.forEach((lamp,i)=>{
       lamp.visible=st.steer*(i?1:-1)>.65&&st.elapsed%1<.52
     })
-    wheelSpin += st.speed * dt / 0.38
+    wheelSpin += (st.reverse?-1:1)*st.speed * dt / (truck?.5:bike?.33:.38)
     for (const w of car.userData.wheels) {
-      w.rotation.set(wheelSpin,w.position.z>0?st.steer*.32:0,0,'YXZ')
-      w.position.y=.37+dive*w.position.z-car.rotation.z*w.position.x
+      w.rotation.set(wheelSpin,w.position.z>0?st.steer*(truck?.17:.32):0,0,'YXZ')
+      w.position.y=(w.userData.baseY??.37)+dive*w.position.z-car.rotation.z*w.position.x
     }
     tour?.update(st.d,profile.vehicle)
     car.userData.shadow.material.opacity = .81
@@ -1236,24 +1298,35 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     const mode = cameraModes[view]
     car.userData.roof.visible=view!==3
     car.userData.cockpit.visible=view===3
+    const impactKick = Math.max(0, hitShake) * (profile.shake > 0 ? 1 : 0)
     const speedFov = Math.min(cameraMode === 0 ? 7 : 9, st.speed * 0.09)
-    camera.fov += (mode.fov + speedFov - camera.fov) * (snapCamera ? 1 : Math.min(1, dt * 4))
+    camera.fov += (mode.fov + speedFov + impactKick * 7 - camera.fov) * (snapCamera ? 1 : Math.min(1, dt * (impactKick > .05 ? 14 : 4)))
     camera.updateProjectionMatrix()
     const fx = Math.sin(heading), fz = Math.cos(heading)
-    desired.set(carPos.x - fx * mode.back, carPos.y + mode.up, carPos.z - fz * mode.back)
+    const portrait=view<2?Math.max(0,Math.min(1.25,1/camera.aspect-1)):0
+    const chaseBack=mode.back+portrait*(bike?.75:truck?2.7:1.95)
+    desired.set(carPos.x - fx * chaseBack, carPos.y + mode.up+portrait*.86, carPos.z - fz * chaseBack)
+    if (impactKick > .001) {
+      // Pull back slightly so both cars and the contact point stay in frame.
+      desired.x -= fx * mode.back * .26 * impactKick
+      desired.z -= fz * mode.back * .26 * impactKick
+      desired.y += .62 * impactKick
+    }
     if (profile.shake > 0 && st.speed > 3) {
       const amp = profile.shake * Math.min(0.085, st.speed * 0.0015) * (st.offroad ? 2.2 : 1)
       desired.x += Math.sin(filmTime * 17) * amp
       desired.y += Math.cos(filmTime * 13) * amp * 0.6
     }
     const mounted=view>=2&&view<=4
-    const lateral=view===3?.335*car.scale.x:0
+    const lateral=view===3&&!bike?.335*car.scale.x:0
     if(view===3)desired.y+=mode.up*(car.scale.y-1)
     desired.x+=fz*lateral
     desired.z-=fx*lateral
-    desired.y-=slope*mode.back
+    desired.y-=slope*chaseBack
     target.set(carPos.x+fx*mode.look+fz*lateral,carPos.y+(mounted?mode.up-.38:view<2?.18:.74)+slope*mode.look,carPos.z+fz*mode.look-fx*lateral)
     if(view===3)target.y+=mode.up*(car.scale.y-1)
+    if(truck&&!mounted)target.y+=view<2?.45:1.55
+    if(impactKick>.001)target.lerp(hitFocusPoint,.26*Math.min(1,impactKick))
     if(view===5||view===8){
       const a=-heading+(view===8?photoAngle:filmTime*.29+.45)
       desired.set(carPos.x+Math.sin(a)*mode.back,carPos.y+mode.up+.24*Math.sin(a),carPos.z-Math.cos(a)*mode.back)
@@ -1262,7 +1335,10 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
       const correction=THREE.MathUtils.clamp(offset,-6.25,6.25)-offset
       desired.x+=correction*r.x;desired.z+=correction*r.z
     }
-    if(view===6){
+    if(view===6&&cityMap){
+      desired.set(p.x+fx*9+fz*3,1.55,p.z+fz*9-fx*3)
+      target.copy(carPos);target.y+=1
+    }else if(view===6){
       const q=atDistance(Math.floor(st.d/42)*42+32),side=rightOf(q.h)
       desired.set(q.x+side.x*5.94,q.y+1.24,q.z+side.z*5.94)
     }
@@ -1275,6 +1351,13 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
       q.setFromRotationMatrix(m)
       camera.quaternion.slerp(q, 1 - Math.exp(-9 * dt))
     }
+    if(impactKick>.001){
+      const t=filmTime, amp=impactKick*impactKick
+      camera.position.x+=Math.sin(t*61)*.14*amp
+      camera.position.y+=Math.cos(t*79)*.1*amp
+      camera.position.z+=Math.sin(t*53+1.7)*.14*amp
+      camera.rotateZ(Math.sin(t*68)*.05*amp)
+    }
     sky.position.copy(camera.position)
     mountain.position.copy(camera.position)
     mountain.rotation.y=p.h
@@ -1284,6 +1367,7 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     }
 
     scene.fog.density += (fogTarget - scene.fog.density) * Math.min(1, dt * 0.8)
+    if(cityMap)scene.fog.density=Math.max(.0069,scene.fog.density)
     roadMat.roughness=.84-.34*damp
     roadMat.clearcoat=.02+.22*damp
 
@@ -1319,7 +1403,9 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
   function dispose() {
     disposed = true
     audit.dispose()
+    walk.dispose()
     tour?.dispose()
+    impactFX.dispose()
     reflections.dispose()
     compressor.dispose()
     mirror.geometry.dispose()
@@ -1346,12 +1432,140 @@ export function createWorld(route, canvas, quality = 'auto', settings={}) {
     renderer.dispose()
   }
 
+  // Cinematic impact presentation: a decaying camera jolt, lens flash and a
+  // short-lived spark/smoke burst anchored at the actual contact point.
+  const impactFX = (() => {
+    const group = new THREE.Group()
+    group.visible = false
+    scene.add(group)
+    const makeLayer = (count, color, size, blending, drag, gravity) => {
+      const pos = new Float32Array(count * 3)
+      const vel = new Float32Array(count * 3)
+      const col = new Float32Array(count * 3)
+      const alpha = new Float32Array(count)
+      const scale = new Float32Array(count)
+      const life = new Float32Array(count)
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+      geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1))
+      geo.setAttribute('aSize', new THREE.BufferAttribute(scale, 1))
+      const mat = new THREE.ShaderMaterial({
+        vertexColors: true, transparent: true, depthWrite: false, blending,
+        uniforms: { uScale: { value: size } },
+        vertexShader: `attribute float aAlpha; attribute float aSize; varying float vAlpha; varying vec3 vColor;
+          uniform float uScale;
+          void main(){ vAlpha=aAlpha; vColor=color; vec4 mv=modelViewMatrix*vec4(position,1.);
+            gl_PointSize=aSize*uScale/max(1.,-mv.z); gl_Position=projectionMatrix*mv; }`,
+        fragmentShader: `varying float vAlpha; varying vec3 vColor;
+          void main(){ float d=length(gl_PointCoord-.5)*2.;
+            float a=smoothstep(1.,0.,d)*vAlpha;
+            if(a<.01)discard; gl_FragColor=vec4(vColor,a); }`,
+      })
+      const points = new THREE.Points(geo, mat)
+      points.frustumCulled = false
+      group.add(points)
+      return { count, pos, vel, col, alpha, scale, life, geo, mat, drag, gravity }
+    }
+    const sparks = makeLayer(72, 0xffb760, 28, THREE.AdditiveBlending, 1.6, 11)
+    const smoke = makeLayer(36, 0x9aa2a6, 105, THREE.NormalBlending, 2.5, -1.2)
+    let active = false
+    function burst(origin, severity = 1) {
+      active = true
+      group.visible = true
+      const [ox, oy, oz] = origin
+      for (const [layer, baseLife, speed] of [[sparks, .38 + .22 * severity, 4.5 + 3.5 * severity], [smoke, .9 + .5 * severity, 1.1 + .7 * severity]]) {
+        for (let i = 0; i < layer.count; i++) {
+          const a = (i * 2.3999632) % (Math.PI * 2)
+          const up = ((i * 0.6180339) % 1)
+          const s = speed * (.35 + ((i * 0.381966) % 1))
+          layer.pos[i * 3] = ox + Math.sin(a) * .22
+          layer.pos[i * 3 + 1] = oy + .1 + up * .3
+          layer.pos[i * 3 + 2] = oz + Math.cos(a) * .22
+          layer.vel[i * 3] = Math.sin(a) * s
+          layer.vel[i * 3 + 1] = (layer === sparks ? 1.5 + up * 5.5 : 1.1 + up * 1.6) * severity
+          layer.vel[i * 3 + 2] = Math.cos(a) * s
+          layer.life[i] = baseLife * (.6 + ((i * 0.7548776) % 1) * .6)
+          layer.scale[i] = layer === sparks ? .55 + ((i * 0.4142) % 1) * .75 : .6 + ((i * 0.2718) % 1) * .8
+          if (layer === sparks) {
+            const heat = 1 - ((i * 0.196) % 1)
+            layer.col[i * 3] = 1
+            layer.col[i * 3 + 1] = .35 + .6 * heat
+            layer.col[i * 3 + 2] = .06 + .4 * heat * heat
+          } else {
+            layer.col[i * 3] = .55
+            layer.col[i * 3 + 1] = .58
+            layer.col[i * 3 + 2] = .6
+          }
+          layer.alpha[i] = layer === sparks ? 1 : .34
+        }
+        layer.geo.attributes.position.needsUpdate = true
+        layer.geo.attributes.color.needsUpdate = true
+        layer.geo.attributes.aAlpha.needsUpdate = true
+        layer.geo.attributes.aSize.needsUpdate = true
+      }
+    }
+    function step(dt) {
+      if (!active || dt <= 0) return
+      let alive = false
+      for (const layer of [sparks, smoke]) {
+        const damp = Math.exp(-layer.drag * dt)
+        for (let i = 0; i < layer.count; i++) {
+          if (layer.life[i] <= 0) { layer.alpha[i] = 0; continue }
+          layer.life[i] -= dt
+          const k = i * 3
+          layer.vel[k] *= damp
+          layer.vel[k + 1] = layer.vel[k + 1] * damp - layer.gravity * dt
+          layer.vel[k + 2] *= damp
+          layer.pos[k] += layer.vel[k] * dt
+          layer.pos[k + 1] = Math.max(.03, layer.pos[k + 1] + layer.vel[k + 1] * dt)
+          layer.pos[k + 2] += layer.vel[k + 2] * dt
+          const t = Math.max(0, layer.life[i] / (.9 + .4 * severityRemember))
+          layer.alpha[i] = (layer === sparks ? 1 : .34) * t * t
+          if (layer.life[i] > 0) alive = true
+        }
+        layer.geo.attributes.position.needsUpdate = true
+        layer.geo.attributes.aAlpha.needsUpdate = true
+      }
+      if (!alive) { active = false; group.visible = false }
+    }
+    let severityRemember = 1
+    const originalBurst = burst
+    return {
+      burst(o, s) { severityRemember = s; originalBurst(o, s) },
+      step,group,
+      dispose() { for (const l of [sparks, smoke]) { l.geo.dispose(); l.mat.dispose() } },
+    }
+  })()
+
+  let hitShake = 0, hitFlash = 0
+  const hitFocusPoint = new THREE.Vector3()
+  function updateWrapped(st, dt) {
+    const real = Math.max(0, dt)
+    hitShake = Math.max(0, hitShake - real * 1.75)
+    hitFlash = Math.max(0, hitFlash - real * 2.7)
+    filmPass.uniforms.impact.value = Math.min(1, hitFlash)
+    impactFX.step(real)
+    update(st, dt)
+  }
   return {
-    scene, camera, renderer, ready, diagnostics, centerline: drivingLine, car, ghost,
-    update, resize, setQuality, setWeather, setCarColor, setCameraMode, capture, dispose,
+    scene, camera, renderer, ready, warmup, diagnostics, centerline: drivingLine, car, ghost, cityMap,
+    update:updateWrapped, resize, setQuality, setWeather, setCarColor, setCameraMode, capture, dispose,
     get cameraMode() { return cameraMode },
     get cameraName() { return cameraNames[cameraMode] },
     get trafficGap(){return traffic.gap},
+    get trafficImpact(){return traffic.impact},
+    get trafficResolving(){return traffic.resolving},
+    setTraffic(name){traffic.setLevel(name)},
+    get trafficLevel(){return traffic.level},
+    hit(severity = 1, info = {}) {
+      const s = Math.max(.2, Math.min(1.4, severity))
+      hitShake = Math.max(hitShake, .48 + .46 * s)
+      hitFlash = Math.max(hitFlash, .38 + .38 * s)
+      const origin = info.contactWorld || [carPos.x, carPos.y + .62, carPos.z]
+      hitFocusPoint.set(origin[0], origin[1] + .2, origin[2])
+      if (impactFX) impactFX.burst(origin, s)
+    },
     rotatePhoto(delta){photoAngle+=delta},
     get weather() { return currentWeather },
     get weatherInfo() { return WEATHER[currentWeather] || WEATHER.clear },

@@ -1,0 +1,32 @@
+{
+  "levels": [
+    0,
+    4,
+    9,
+    16,
+    9
+  ],
+  "impactMetres": 82.68229817859176,
+  "recovered": true,
+  "turn": {
+    "x": -98.78855310969227,
+    "z": 36.15973925701366,
+    "h": -1.9359999993788695,
+    "edge": false,
+    "street": "Galli Number 1"
+  },
+  "resumed": {
+    "x": -98.78855310969227,
+    "z": 36.15973925701366,
+    "h": -1.9359999993788695,
+    "edge": false,
+    "street": "Galli Number 1"
+  },
+  "reverse": true,
+  "playlist": {
+    "library": 36,
+    "personal": true,
+    "loop": true
+  },
+  "errors": []
+}

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#07131c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2307131c'/%3E%3Cpath d='M4 28h32M7 24l4-9h18l4 9M14 15l3-6h6l3 6' fill='none' stroke='%23ffc46b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='29' r='3' fill='%238fe6c8'/%3E%3Ccircle cx='28' cy='29' r='3' fill='%238fe6c8'/%3E%3C/svg%3E">
-<title>Veloce Scenica — Scenic driving</title>
+<title>Prajwal's Timepass World</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,9 +15,9 @@
   <!-- ───────────────────────── HOME ───────────────────────── -->
   <section class="screen active" id="home">
     <header class="topbar">
-      <button class="brand" data-nav="home" aria-label="Veloce Scenica home">
+      <button class="brand" data-nav="home" aria-label="Prajwal's Timepass World home">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28h32M7 24l4-9h18l4 9M14 15l3-6h6l3 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="29" r="3" fill="currentColor"/><circle cx="28" cy="29" r="3" fill="currentColor"/></svg>
-        <span>Veloce <em>Scenica</em></span>
+        <span>Prajwal's <em>Timepass World</em></span>
       </button>
       <nav class="main-nav">
         <button class="nav-link active" data-nav="home">Drive</button>
@@ -35,16 +35,15 @@
       <div class="hero-card">
         <div class="hero-art" id="heroArt"></div>
         <div class="hero-shade"></div>
+        <button class="current-car" data-nav="garage">
+          <span class="car-silhouette" id="homeCarArt"></span>
+          <span><small>Change vehicle</small><b id="homeCarName">Factory</b></span> ›
+        </button>
         <div class="hero-content">
           <div class="eyebrow" id="routeCountry">ITALY · ROUTE 01 / 19</div>
           <h1 id="routeTitle">Passo Sera</h1>
           <p class="tagline" id="routeTagline">Lakeside bends in the last light.</p>
           <div class="route-meta"><span id="routeKm">24 km</span><span class="dot">·</span><span id="routeSide">Keep right</span><span class="dot">·</span><span id="routeWeather">Clear</span></div>
-          <div class="route-picker">
-            <button class="round-btn" id="prevRoute" aria-label="Previous route">‹</button>
-            <div class="route-strip" id="routeStrip"></div>
-            <button class="round-btn" id="nextRoute" aria-label="Next route">›</button>
-          </div>
           <div class="mode-row">
             <button class="primary" id="btnFree"><span>Free drive</span><small>No clock · save &amp; return</small></button>
             <button class="secondary" id="btnTrial"><span>Time trial</span><small id="trialLabel">3 km · beat your best</small></button>
@@ -57,6 +56,13 @@
         </div>
       </div>
 
+      <div class="route-picker">
+        <div class="shelf-title"><h2>Choose a route</h2>
+          <button class="round-btn" id="prevRoute" aria-label="Previous route">‹</button>
+          <button class="round-btn" id="nextRoute" aria-label="Next route">›</button>
+        </div>
+        <div class="route-strip" id="routeStrip"></div>
+      </div>
       <aside class="side-panel">
         <div class="panel-block">
           <h3>Your drive</h3>
@@ -74,10 +80,6 @@
           <label class="field"><span>Music</span>
             <select id="homeMusic"><option value="afterglow">Afterglow</option><option value="highline">Highline</option><option value="off">Off · hear the road</option></select>
           </label>
-          <div class="current-car">
-            <div class="car-silhouette" id="homeCarArt"></div>
-            <div><small>Equipped</small><b id="homeCarName">Factory</b></div>
-          </div>
         </div>
         <div class="panel-hint">Keyboard: <kbd>W</kbd> gas · <kbd>A</kbd><kbd>D</kbd> steer · <kbd>S</kbd> brake · <kbd>C</kbd> camera · <kbd>V</kbd> auto gas. On a phone, use the wheel or tilt.</div>
       </aside>
@@ -89,7 +91,12 @@
     <header class="subbar"><button class="back" data-nav="home">‹ Back</button><h2>Garage</h2><div class="wallet"><span class="coin">◉</span><span id="coinsGarage">0</span></div></header>
     <div class="page-body">
       <p class="lead">Earn 5 coins for every new 100 m of road. Repeating a stretch does not pay again on the same route.</p>
-      <h3 class="section-head">Cars</h3>
+      <div id="vehicleFilter" class="trial-picker" aria-label="Vehicle type">
+        <button data-kind="all" class="active" aria-pressed="true">All vehicles</button>
+        <button data-kind="car" aria-pressed="false">Cars</button>
+        <button data-kind="truck" aria-pressed="false">Trucks</button>
+        <button data-kind="bike" aria-pressed="false">Sport bikes</button>
+      </div>
       <div class="card-grid" id="carGrid"></div>
       <h3 class="section-head">Paint</h3>
       <div class="paint-grid" id="paintGrid"></div>
@@ -141,6 +148,7 @@
         <label class="field"><span>Graphics</span><select id="setGraphics"><option value="auto">Automatic</option><option value="lite">Low</option><option value="smooth">Medium</option><option value="hd">High</option><option value="ultra">Ultra</option><option value="cinematic">Cinematic</option></select></label>
         <details id="fineTune"><summary>Advanced graphics</summary></details>
         <label class="field"><span>Weather</span><select id="setWeather"><option value="route">Route default</option><option value="clear">Clear</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="changing">Changing</option></select></label>
+        <label class="field"><span>Traffic</span><select id="setTraffic"><option value="off">Off</option><option value="light">Light</option><option value="normal">Normal</option><option value="heavy">Heavy</option></select></label>
         <label class="field"><span>Music</span><select id="setMusic"><option value="afterglow">Afterglow</option><option value="highline">Highline</option><option value="off">Off</option></select></label>
         <label class="field"><span>Steering</span><select id="setSteering"><option value="wheel">Drag wheel</option><option value="arrows">Arrow buttons</option><option value="tilt">Tilt device</option></select></label>
         <label class="field"><span>Volume</span><input id="setVolume" type="range" min="0" max="1" step="0.05"></label>
@@ -158,6 +166,10 @@
 
   <!-- ─────────────────────── DRIVE ─────────────────────── -->
   <section class="screen" id="drive">
+    <div id="cityTools" hidden>
+      <button id="resetCity">Reset car</button>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    </div>
     <canvas id="view" aria-label="Driving view" tabindex="0"></canvas>
 
     <div class="hud" id="hud">
@@ -169,7 +181,7 @@
       </div>
 
       <div class="journey">
-        <div class="journey-actions"><button id="hudRoutes">⇄ &nbsp;Routes</button><button id="hudFM">♫ &nbsp;FM</button></div>
+        <div class="journey-actions"><button id="hudRoutes">⇄ &nbsp;Routes</button><button id="hudPlaylist" aria-haspopup="dialog">♫ Playlist</button></div>
         <div class="hud-postcard" id="hudPostcard">
           <span id="hudPostcardText">Postcard · 0 / 24 km ◉ 0</span>
           <div class="hud-postcard-line"><i id="hudPostcardBar"></i></div>
@@ -212,7 +224,7 @@
             <div class="wheel-ring"></div>
             <div class="wheel-spoke wheel-spoke-h"></div>
             <div class="wheel-spoke wheel-spoke-v"></div>
-            <div class="wheel-hub">V</div>
+            <div class="wheel-hub">P</div>
           </div></div>
           <button id="steerRight" aria-label="Steer right">›</button>
           <button class="auto-gas" id="autoGasPill" aria-pressed="false">AUTO<br>GAS</button>
@@ -272,7 +284,32 @@
   
   </section>
 
-  <div id="loadingOverlay" class="loading" hidden>Loading San Luca…</div>
+  <dialog id="playlist" aria-labelledby="playlistTitle">
+    <form method="dialog"><button aria-label="Close playlist">✕</button></form>
+    <h2 id="playlistTitle">Driving playlist</h2>
+    <p id="queueHint">Loading Truck Driver…</p>
+    <select id="trackSource" aria-label="Choose playlist" hidden></select>
+    <input id="trackFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple hidden>
+    <div class="trackActions">
+      <button id="addTracks">＋ Add songs</button>
+      <button id="shuffleTracks" aria-pressed="true">Shuffle on</button>
+      <button id="clearTracks" hidden>Clear mine</button>
+    </div>
+    <section id="trackPlayer" hidden>
+      <h3 id="trackName" aria-live="polite"></h3>
+      <audio id="trackAudio" controls preload="metadata"></audio>
+      <div class="trackActions">
+        <button id="previousTrack" aria-label="Previous song">◀◀</button>
+        <button id="nextTrack" aria-label="Next song">▶▶</button>
+        <label>Music <input id="trackVolume" type="range" min="0" max="1" value=".65" step=".01"></label>
+      </div>
+      <p id="trackStatus" role="status"></p>
+      <div id="trackQueue"></div>
+    </section>
+    <form method="dialog"><button class="primary wide-btn">Back to drive</button></form>
+  </dialog>
+  <div id="loadingOverlay" class="loading" hidden>Preparing route…</div>
+  <div id="impactFlash" aria-hidden="true"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script type="module" src="src/main.js"></script>

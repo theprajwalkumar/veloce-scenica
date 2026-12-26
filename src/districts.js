@@ -5,6 +5,7 @@ import { hashRoute, mulberry32, rightOf, ROUTE_KM } from './routes.js'
 // Fictional districts. Building heights, roof construction, trim and storefronts
 // belong to the route, not to the player's save or the order of streamed tiles.
 const profiles = {
+  delhi:['Paharganj'],
   italy: ['San Luca','piazza',5,'e7bd85 b56449 f0d6aa d7a47b','CAFFÈ ROMA|FARMACIA|PANETTERIA|TRATTORIA'],
   india: ['Nilgiri','veranda',5,'edba58 78b7aa efab94 f0e1c6','TEA HOUSE|நீலகிரி|BAKERY|SPICE MARKET'],
   swiss: ['Seeburg','chalet',4,'934d32 e1c7a5 774430 f5e6ce','BÄCKEREI|APOTHEKE|SEEHOF|RÖSTEREI'],

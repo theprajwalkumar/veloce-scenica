@@ -1,4 +1,4 @@
-# Veloce Scenica
+# Prajwal's Timepass World
 
 An original browser driving game built from a reverse-engineering study of the public
 [StradaGame](https://stradagame.com/) client. It keeps the parts that make that game
@@ -49,19 +49,41 @@ tight bends; you still steer. Both can be turned off for a more raw drive.
 
 ## What is in the game
 
-- **19 routes**: the 17 road themes identified from the original catalog, plus two
+- **Delhi free roam**: choose **Delhi → Explore Delhi** to start on Deshbandhu Gupta Road.
+  Turn at junctions with A/D or the steering wheel, hold brake at rest to reverse,
+  and use **Reset car** to return to the starting street. **Routes** saves your position;
+  scroll to **Your drive → Resume** to return. The map covers approximately
+  1.14 × 1.30 km around Paharganj, with real street geometry and fictional storefronts.
+  After the first 100 m, each new 100 m grid cell earns five coins once. Delhi has no timed finish.
+  [Map attribution and data license](ATTRIBUTION.md).
+- **19 scenic routes**: the 17 road themes identified from the original catalog, plus two
   progression-unlocked bonus roads. Each has deterministic curve/hill generation,
   left/right traffic side, time-of-day palette, and weather.
 - **Free drive**: all 24 km, with save/resume between visits. Every newly explored
   100 m pays 5 coins; repeating a stretch on the same road does not pay again.
 - **Time trial and daily challenge**: 3/6/12/24 km, star medals, personal bests, a
   recorded ghost, and a shareable `#trial=…` comparison link.
-- **Garage**: Factory, Apex, Pulse, Storm and a bonus Aurora car with distinct grip,
-  acceleration and top speed. Wet-road grip and low-speed acceleration perks matter.
+- **Garage**: Select **Change vehicle** on the route page. Atlas (box truck),
+  Rangila (Indian lorry), Dart and Vortex (sport bikes) are included with both
+  new and existing saves. Factory, Apex, Pulse, Storm and a bonus Aurora car have distinct 3D
+  silhouettes, aero, wheels, lamps, paint and specs. Wet-road grip and low-speed
+  acceleration perks matter; equipped car and paint persist in the local save.
+- **Playlist** starts Truck Driver on shuffle. `npm start` indexes MP3s from the
+  four local `Truck_driver_playlist-192-mp3-(…)` folders. Select a track or turn
+  off shuffle for list order. **Add songs** opens a separate **My playlist**
+  for the current tab; use the selector to switch back. **Back to drive** keeps
+  the music playing. The local library and ZIPs are excluded from Git and Vercel.
+  Static deployments start with an empty `playlist.json` and support **Add songs**.
+- **Engine sound**: synthesized combustion pulses, induction noise, six-speed shifts
+  and throttle lift follow the same RPM as the tachometer. Cars, bikes and trucks
+  use separate firing patterns and rev ranges. Rangila adds a 620 RPM diesel
+  idle, injection clatter, turbo spool, air-brake release and a dual-tone horn.
+- **Street life**: Animated pedestrians walk along town and village sidewalks.
 - **Passport**: per-road exploration, five photo-stop stamps, star medallions, and up
   to 12 locally saved postcards.
-- **Settings**: graphics tier, weather override, two procedural radio stations,
-  steering mode, volume, Easy Drive, Auto Gas, auto postcards, reduced motion.
+- **Settings**: graphics tier, weather override, traffic density (Off / Light /
+  Normal / Heavy), two procedural radio stations, steering mode, volume, Easy
+  Drive, Auto Gas, auto postcards, reduced motion.
 - **Original assets**: sky shader, road/terrain ribbons, instanced trees/rocks/buildings,
   guardrails, chevrons, car models, hero art, postcard layout and Web Audio soundtrack
   are all generated in code.
@@ -92,7 +114,7 @@ telemetry; distance messages every 100 m; daily 3/6/12/24 km schedule; four cars
 turning grip, low-speed acceleration and wet-road grip perks; paint unlocks tied to
 driving milestones; procedural road/forest/lake rendering; mobile steering boost.
 
-Design choices made here rather than copied: the Veloce Scenica name and identity,
+Design choices made here rather than copied: the Prajwal's Timepass World name and identity,
 deterministic route geometry, physics constants, ghost format, UI, postcard art, music,
 bonus roads/car/paints, and the share-link scheme.
 
@@ -214,7 +236,7 @@ was 1920×1080; Cinematic rendered at 2208×1242. Different road sections and sh
 samples are not controlled comparisons. Neither test establishes sustained
 60 FPS on other devices.
 
-All 19 routes stream fictional districts and quieter scenic stretches along the road. Select a numbered route to preview it, then choose Free Drive. The moving sedans and SUVs follow the local driving side and freeze with the simulation. They're ambient traffic, without collision physics. High and Medium render local reflections on the coupe and glass using a rolling cube capture.
+All 19 routes stream fictional districts and quieter scenic stretches along the road. Select a numbered route to preview it, then choose Free Drive. The moving sedans and SUVs follow the local driving side, stop for signals and each other, and freeze with the simulation. Traffic density is adjustable in Settings. Collisions now separate both cars every frame, trigger mutual yaw/recoil, sparks/smoke, impact shake, a brief slow-motion beat and crash audio, then return control cleanly instead of freezing. High and Medium render local reflections on the coupe and glass using a throttled rolling cube capture. See [GRAPHICS_AUDIT.md](GRAPHICS_AUDIT.md) for matched captures and measured performance.
 
 1920×1080 examples: [Italy](research/city-italy.jpg), [India](research/city-india.jpg), [Japan](research/city-japan.jpg), [Switzerland](research/city-swiss.jpg).
 
